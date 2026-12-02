@@ -17,8 +17,8 @@ Nach dem Deploy hält GitHub Pages Dateien bis zu 10 Minuten im Cache. Installie
 
 Wie bei Rare Drop liegt die App auf einer eigenen Subdomain von `ottaris.com`, hier aber ohne Server: GitHub Pages liefert sie aus, Cloudflare (dort liegt das DNS von `ottaris.com`) zeigt die Subdomain dorthin. Eine eigene Subdomain heißt eine eigene Origin: `localStorage` und Service Worker sind von den anderen Apps getrennt (Sicherheitsgewinn laut `ARCHITEKTUR.md` Abschnitt 11.8).
 
-1. **Pages einschalten:** Repo `lodestar` → *Settings* → *Pages* → *Source*: **GitHub Actions**.
-2. **Ersten Deploy abwarten:** Push auf `main` (oder *Actions* → „Daten bauen und veröffentlichen“ → *Run workflow*). Der erste Lauf lädt alle Länder und dauert 30 bis 45 Minuten. Danach ist die App unter `https://cyb3rshade.github.io/lodestar/` erreichbar.
+1. **Pages einschalten:** Repo `Lodestar` → *Settings* → *Pages* → *Source*: **GitHub Actions**.
+2. **Ersten Deploy abwarten:** Push auf `main` (oder *Actions* → „Daten bauen und veröffentlichen“ → *Run workflow*). Der erste Lauf lädt alle Länder und dauert 30 bis 45 Minuten. Danach ist die App unter `https://cyb3rshade.github.io/Lodestar/` erreichbar.
 3. **DNS bei Cloudflare:** `ottaris.com` → *DNS* → *Add record*: Typ **CNAME**, Name `lodestar`, Ziel `cyb3rshade.github.io`, Proxy-Status **DNS only** (graues Wölkchen, sonst kann GitHub kein Zertifikat ausstellen).
 4. **Domain im Repo eintragen:** *Settings* → *Pages* → *Custom domain*: `lodestar.ottaris.com` → *Save*. GitHub prüft den DNS-Eintrag (bis zu einer Stunde). Die Bestätigung der Domain `ottaris.com` im Konto (TXT-Eintrag `_github-pages-challenge-…`) gilt auch für Subdomains.
 5. **HTTPS:** Wenn der Haken grün ist, *Enforce HTTPS* anhaken. Das Zertifikat kommt von selbst, meist nach wenigen Minuten.
