@@ -1,0 +1,18 @@
+{
+  "name": "lodestar",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Lodestar by Ottaris. Die App selbst braucht keine Build-Werkzeuge, diese Datei gibt es nur für die Tests.",
+  "scripts": {
+    "check": "bash scripts/check.sh",
+    "test": "node tests/smoke.cjs web && node tests/bilder.cjs web && node tests/sw.cjs web",
+    "test:build": "bash tests/build-test.sh .",
+    "serve": "python3 -m http.server -d web 8000"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

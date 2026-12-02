@@ -1,0 +1,51 @@
+# Betrieb: Deploy, Adresse, Umzug, Tests
+
+## Deploy
+
+Push auf `main` startet `.github/workflows/build.yml` (ein Job, `concurrency: pages`):
+
+1. `scripts/check.sh`: Keys und Tokens, Manifest, Changelog, Kategorien, Syntax (JS, Python, Skript-Reihenfolge), nichts von außen, keine alten Namen in der Oberfläche
+2. Browser-Tests (`npm test`) mit gemockten Diensten, **vor** dem langen Datenbau
+3. Länder laden, filtern, zusammenführen, Kacheln bauen (Auszug pro Kalenderwoche gecacht)
+4. Version stempeln (`__BUILD__` in `js/kern.js` und `sw.js`, dazu `version.json`), `web/` als `_site/` veröffentlichen
+
+Zusätzlich jeden Montag 03:00 UTC für frische OSM-Daten und von Hand („Run workflow“). `ci.yml` prüft Branches und Pull Requests ohne Datenbau und ohne Deploy. Dependabot schlägt monatlich neue Versionen der Actions und der Testwerkzeuge vor.
+
+Nach dem Deploy hält GitHub Pages Dateien bis zu 10 Minuten im Cache. Installierte Apps einmal ganz schließen und neu öffnen. Bei privatem Repo das Actions-Budget nie auf 0 $ stellen, sonst starten keine Jobs („Waiting for a runner“).
+
+## Adresse `lodestar.ottaris.com` einrichten (einmalig, ca. 15 Minuten plus Wartezeit)
+
+Wie bei Rare Drop liegt die App auf einer eigenen Subdomain von `ottaris.com`, hier aber ohne Server: GitHub Pages liefert sie aus, Cloudflare (dort liegt das DNS von `ottaris.com`) zeigt die Subdomain dorthin. Eine eigene Subdomain heißt eine eigene Origin: `localStorage` und Service Worker sind von den anderen Apps getrennt (Sicherheitsgewinn laut `ARCHITEKTUR.md` Abschnitt 11.8).
+
+1. **Pages einschalten:** Repo `lodestar` → *Settings* → *Pages* → *Source*: **GitHub Actions**.
+2. **Ersten Deploy abwarten:** Push auf `main` (oder *Actions* → „Daten bauen und veröffentlichen“ → *Run workflow*). Der erste Lauf lädt alle Länder und dauert 30 bis 45 Minuten. Danach ist die App unter `https://cyb3rshade.github.io/lodestar/` erreichbar.
+3. **DNS bei Cloudflare:** `ottaris.com` → *DNS* → *Add record*: Typ **CNAME**, Name `lodestar`, Ziel `cyb3rshade.github.io`, Proxy-Status **DNS only** (graues Wölkchen, sonst kann GitHub kein Zertifikat ausstellen).
+4. **Domain im Repo eintragen:** *Settings* → *Pages* → *Custom domain*: `lodestar.ottaris.com` → *Save*. GitHub prüft den DNS-Eintrag (bis zu einer Stunde). Die Bestätigung der Domain `ottaris.com` im Konto (TXT-Eintrag `_github-pages-challenge-…`) gilt auch für Subdomains.
+5. **HTTPS:** Wenn der Haken grün ist, *Enforce HTTPS* anhaken. Das Zertifikat kommt von selbst, meist nach wenigen Minuten.
+6. **Prüfen:** `https://lodestar.ottaris.com` öffnen, Suche Hannover → Köln, in den Einstellungen „Datenquellen und Lizenzen“ ansehen.
+
+Die Domain `ottaris.com` selbst hängt am Repo `ottaris-web`. Das bleibt unberührt, denn die Subdomain gehört zu **diesem** Repo, und alle anderen Apps unter `cyb3rshade.github.io/<repo>` ändern sich nicht.
+
+Danach: alte Adresse umstellen (nächster Abschnitt), Kachel auf `ottaris.com` (`apps/ottaris-web`), `og:url` und Manifest passen schon.
+
+## Umzug von Sidequest
+
+Die App hieß *Sidequest by Cybershade* und lag unter `https://cyb3rshade.github.io/sidequest/`. Weil sich die Adresse ändert, ändert sich die Origin: `localStorage` und Service Worker bleiben unter der alten Adresse zurück, die neue App wäre leer.
+
+- **Alte Seite:** Das Repo `sidequest` wird zur Weiterleitung (Vorlage `tools/weiterleitung/sidequest-zu-lodestar/` im Workspace-Kit, Anleitung dort in der `README.md`). Sie leitet mit Pfad und Teilen-Link weiter, hängt Merkliste, Einstellungen, Plan und letzte Route als `#umzug=<base64url(JSON)>` an (der Teil hinter `#` geht nie an einen Server) und meldet den alten Service Worker ab. **Erst einspielen, wenn die neue Adresse läuft.**
+- **Neue App:** `web/js/umzug.js` liest `#umzug=…` beim Start (vor allem anderen), entfernt es sofort aus Adresse und Verlauf und übernimmt nur die vier bekannten Schlüssel `af-settings`, `af-favs`, `af-plan`, `af-last`, **streng geprüft** (Typen, Längen, ID-Muster, `javascript:`-Adressen geleert, höchstens 500 Merkpunkte) und nur, wenn lokal noch nichts steht. Danach ein Willkommens-Hinweis. Ein alter Teilen-Link hinter dem `&` bleibt erhalten.
+- **iPhone:** Eine auf dem Home-Bildschirm installierte App hat einen eigenen Speicher und zeigt nur die Weiterleitungsseite. Dort die App unter der neuen Adresse neu hinzufügen.
+- Die Weiterleitung kann später entfernt werden, wenn sie niemand mehr braucht. Die Schlüssel `af-*` bleiben, sie werden nie umbenannt.
+
+## Tests
+
+| Befehl | Inhalt |
+|---|---|
+| `npm run check` | `scripts/check.sh`, schnell, ohne Browser |
+| `npm test` | `tests/smoke.cjs` (Suche Hannover → Köln, 390 × 844 und 1440 × 900, hell und dunkel, Datenquellen, Umzug mit Angriffs-Nutzdaten, Rückgängig, Fokus, CSP), `tests/bilder.cjs` (Foto aus OSM-Tag, Platzhalter, kaputtes Bild), `tests/sw.cjs` (Service Worker, Offline-Start, Caches) |
+| `npm run test:build` | `tests/build-test.sh`: Datenbau mit synthetischen OSM-Dateien (zwei Länder mit demselben Grenzweg in verschiedenen Versionen) |
+| `python3 tests/test_build.py` | `keep_tags()` ohne osmium (läuft auch in `check.sh`) |
+
+Externe Dienste werden nie echt aufgerufen, immer per Route-Interception gemockt. Chromium: `CHROMIUM_PATH` setzen, sonst der vorinstallierte (Cloud) oder Chrome (GitHub-Runner). Hat sich ein Oberflächentext geändert, auf den ein Test wartet, den Test anpassen. Für größere Last (Richtwerte bei 6.000 Treffern mit 4-facher CPU-Drosselung: Neuaufbau ~100 ms, Filterwechsel unter 100 ms) künstliche Kacheln mit mehreren Tausend Zielen entlang einer Strecke erzeugen.
+
+Vor dem Commit: neue Datei in `FILES` (`sw.js`) und in `index.html`? Neue Tags in `KEEP`? Kategoriefarbe und Symbol ergänzt? Neue Quelle in CSP und „Datenquellen und Lizenzen“? Changelog-Eintrag?

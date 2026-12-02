@@ -1,0 +1,84 @@
+# Aufbau der App
+
+Statische Web-App ohne Framework und ohne Build-Schritt. `web/` wird 1:1 veröffentlicht.
+
+```
+web/
+  index.html            Gerüst: Kopfleiste, Karte, Panel, Overlays (Sheets), CSP, Ladereihenfolge der Module
+  boot.js               läuft vor dem ersten Zeichnen: Theme setzen, Frame-Sperre (kein Inline-Skript wegen CSP)
+  js/                   die App, ein Modul je Thema, klassische Skripte mit defer (siehe unten)
+  style.css             Themes (Hell/Dunkel), Layouts, Komponenten
+  categories.json       EINZIGE Quelle für Kategorien (Datenbau und App)
+  changelog.json        „Was ist neu“, von Hand gepflegt, neueste zuerst
+  sw.js                 Service Worker, Cache-Name mit __BUILD__
+  manifest.webmanifest, icon*.png, icon.svg, apple-touch-icon.png, favicon-*.png
+  fonts/                Plus Jakarta Sans (latin + latin-ext) mit Lizenz
+  img/                  Ottaris-Zeichen für „Über“
+  vendor/leaflet/       Leaflet 1.9.4 mit Lizenz
+  version.json, data/   entstehen erst im Deploy (nicht im Repo)
+```
+
+## Module (`web/js/`)
+
+Klassische Skripte teilen sich den globalen Gültigkeitsbereich. Sie laden **in dieser Reihenfolge**, ein späteres Modul darf frühere nutzen, beim Laden aber nichts aus späteren.
+
+| Modul | Inhalt |
+|---|---|
+| `kern.js` | `BUILD`, Hilfsfunktionen (`$`, `esc`, Formate), Speicher `store`, `getJSON`, `toast` (mit „Rückgängig“), `setProgress` |
+| `umzug.js` | Datenübernahme von der alten Adresse (`#umzug=…`), streng geprüft |
+| `symbole.js` | SVG-Symbole, Kategorie-Symbole (`MAIN_ICON`) |
+| `theme.js` | Einstellungen (`settings`), Theme, `cssVar` |
+| `zustand.js` | Zusatzfilter (`EXTRAS`) und der zentrale `state` |
+| `karte.js` | Leaflet-Karte, Kartenebenen |
+| `suche.js` | Orte auflösen (Photon), Route (OSRM), Modus „In der Nähe“, Kachelladen, Treffer berechnen |
+| `filter.js` | Kategorie-, Unterkategorie-, Extra-Filter, Filter-Fenster |
+| `anzeige.js` | Liste, Pins (eigene Canvas-Ebene mit Bündelung), Tour-Leiste, ziehbares Panel am Handy |
+| `overlays.js` | `openSheet`/`closeSheet`, Scrim, Fokus-Führung (Fokus zurück an den Auslöser, Tab bleibt im Fenster) |
+| `detail.js` | Detailfenster, Wikipedia/Wikidata, Bilder, Wetter |
+| `tour.js` | Merken, Tour, Fahrzeiten, GPX |
+| `installieren.js` | Installationshilfe je Plattform |
+| `updates.js` | Versionsprüfung, „Neue Version bereit“, „Was ist neu“ |
+| `einstellungen.js` | Einstellungen und „Datenquellen und Lizenzen“ |
+| `teilen.js` | Teilen per Link (URL-Hash) |
+| `start.js` | „Überrasch mich“, Klicks in Listen und Overlays, Start |
+
+Neues Modul: Datei anlegen, in `index.html` an der richtigen Stelle laden, in `FILES` in `sw.js` eintragen. `scripts/check.sh` prüft beides.
+
+## Zustand und Speicher
+
+- Alles lebt in einem Objekt `state`, Einstellungen in `settings`. Persistiert in `localStorage`: `af-settings`, `af-favs` (Merkliste), `af-plan` (Abfahrt, Aufenthaltsdauern), `af-last` (letzte Route als Link-Parameter plus Zeitstempel, wird nach 12 Stunden verworfen), `af-news-pending`. **Schlüssel nie umbenennen.**
+- Von `af-last` wird nur die Anfrage gespeichert, die Route wird beim Start neu berechnet (Datenkacheln kommen aus dem Cache). Ein Teilen-Link hat Vorrang.
+- Teilen per URL-Hash: `s` Stopps, `c` Koordinaten, `r` Korridor, `m` Oberkategorien, `u` Unterkategorien, `x` Extras, `k` Stichwort, `t` Tipps (Merkliste), `w` Tour.
+
+## Ablauf einer Suche
+
+Orte per Photon auflösen (Koordinaten und lesbare Bezeichnung in `state.stopInfo`), Route per OSRM, nötige Kacheln aus dem Korridor bestimmen und laden, pro Ziel den nächsten Routenpunkt über ein Raster suchen (`near()`), Abstand und Streckenkilometer berechnen. „In der Nähe“ baut eine Pseudo-Route (`mode: 'near'`), damit Filter, Liste, Karte und Würfel unverändert laufen. Die Umweg-Minuten in der Liste sind eine Schätzung (hin und zurück, Faktor 1,3, 55 km/h), echte Fahrzeiten gibt es nur in der Tour.
+
+## Karte und Liste
+
+- Leaflet mit `preferCanvas`. Alle Ziele zeichnet eine eigene Canvas-Ebene in einem Durchgang, unter Zoom 13 gebündelt (Ring zeigt Kategorieanteile). Tour-Ziele und das aktive Ziel werden nie gebündelt.
+- Liste baut 150 Einträge, hängt beim Scrollen weitere 150 an. Ab 1000 Treffern gibt es einen Hinweis und der Filter öffnet sich.
+- Layout nach Breite: unter 760 px Karte vollflächig mit ziehbarem Panel, ab 760 px Liste links und Karte rechts, ab 1100 px zusätzlich Kategorie-Chips.
+
+## Design (Ottaris)
+
+- Farben nur über Variablen in `style.css` (`:root` und `[data-theme="dark"]`, Werte aus `../../OTTARIS.md`), beide Themes gleichwertig. Hell: Creme, Nachtblau, Dunkelgold. Dunkel: Nachtblau, Hellgold, Welle. Hauptknopf hell nachtblau mit Goldlinie, dunkel gold.
+- `--a1` Route und Filter, `--a2` alles in deiner Tour, `--c-<kategorie>` und `--o-<kategorie>` Kategoriefarbe und Schrift darauf. Neue Oberkategorie: Farbe für beide Themes ergänzen und Symbol in `MAIN_ICON`. Kontraste mindestens 4,5 : 1 für Text.
+- Schrift Plus Jakarta Sans, lokal. Kartenkacheln werden per CSS-Filter getönt (hell warm-grau, dunkel nachtblau).
+
+## UI-Regeln (Styleguide „Wohlfühlen“)
+
+- **Rückgängig statt Rückfrage:** umkehrbare Aktionen sofort ausführen, `toast(text, {undo})` bietet „Rückgängig“ (7 s). Kein `confirm()`.
+- **Fokus:** `openSheet` merkt den Auslöser, `closeSheet` gibt den Fokus zurück, Tab bleibt im offenen Fenster (das Detail neben der Liste am Rechner ist kein Modal).
+- **Kein Foto?** Statt einer grauen Fläche ein Titelbild in der Kategoriefarbe mit einem nächsten Schritt.
+- Bewegung kurz und funktional, `prefers-reduced-motion` schaltet alles ab.
+
+## Service Worker
+
+App-Dateien netzwerk-zuerst, Kacheln cache-zuerst (URL trägt den Datenstand `?v=<built>`), `meta.json`, `categories.json`, `version.json` und `changelog.json` nie aus dem Cache. Cache-Name `af-shell-__BUILD__`, beim Aktivieren werden nur eigene alte `af-shell-*`-Caches gelöscht, `af-data-*` bleibt.
+
+## Sicherheit
+
+- **CSP** per Meta-Tag: `script-src 'self'`, `connect-src` und `img-src` nur mit den genutzten Diensten, `frame-src 'none'`, `object-src 'none'`, `base-uri 'none'`, `form-action 'none'`. Inline-Stile sind erlaubt, Inline-Skripte nie. `no-referrer`, Links mit `rel="noopener noreferrer"`, Frame-Sperre in `boot.js`.
+- **Eingaben von außen** (Antworten der Dienste, OSM-Tags, `#umzug=`-Daten) immer mit `esc()` ausgeben oder gegen eine Whitelist prüfen (Typ, Länge, Wertebereich, ID-Muster, `__proto__` verboten). Das Test-Set enthält Angriffs-Nutzdaten für die Datenübernahme und prüft, dass die CSP Inline-Skripte blockiert.
+- Updates: `checkUpdate()` vergleicht `BUILD` mit `version.json` beim Start (nach 3 s), beim Zurückkehren (höchstens alle 5 min) und per Knopf. Lokal (Platzhalter unverändert) ist die Prüfung aus.

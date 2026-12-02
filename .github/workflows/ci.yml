@@ -1,0 +1,37 @@
+name: Prüfen   # Änderungen vor dem Zusammenführen prüfen, ohne Datenbau und ohne Deploy
+
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]   # auf main prüft build.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - name: Prüfen (Keys, Dateien, Syntax, nichts von außen)
+        run: bash scripts/check.sh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Browser-Tests (390 × 844 und 1440 × 900, hell und dunkel, externe Dienste gemockt)
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+      - name: Datenbau-Test (synthetische OSM-Dateien)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq osmium-tool
+          pip install osmium
+          npm run test:build

@@ -1,0 +1,23 @@
+[
+  {
+    "id": "2026-12-02",
+    "title": "Aus Sidequest wird Lodestar",
+    "items": [
+      "Neuer Name, neue Adresse: Lodestar (englisch für Leitstern) gehört zur Marke Ottaris und liegt jetzt unter lodestar.ottaris.com.",
+      "Neues Aussehen im Stil von Ottaris: Nachtblau und Gold im dunklen Design, Creme und Gold im hellen, dazu die Schrift Plus Jakarta Sans.",
+      "Gefundene Orte heißen jetzt einfach „Ziele“.",
+      "Merkliste, Einstellungen und Plan kommen beim Umzug von der alten Adresse automatisch mit.",
+      "Bilder: Fotos, die in OpenStreetMap am Ziel hinterlegt sind, werden jetzt genutzt, und alle Fotoquellen werden gleichzeitig abgefragt, damit das Bild schneller da ist.",
+      "Ohne Foto gibt es ein ruhiges Titelbild in der Kategoriefarbe, kaputte Bilder werden aussortiert.",
+      "Merkliste leeren und „Nicht mehr gemerkt“ fragen nicht mehr nach, sondern bieten „Rückgängig“ an."
+    ]
+  },
+  {
+    "id": "2026-11-08",
+    "title": "Tagesausflug und Updates",
+    "items": [
+      "Neu: „In der Nähe“. Gib einen Ort ein oder nimm deinen Standort und finde Ziele im Umkreis von 5 bis 100 km, nach Entfernung sortiert.",
+      "Die App sagt dir jetzt selbst, wenn es eine neue Version gibt, und aktualisiert sich mit einem Tipp."
+    ]
+  }
+]

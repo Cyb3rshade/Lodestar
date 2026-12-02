@@ -1,0 +1,6 @@
+filtered.osm.pbf
+*.osm.pbf
+web/data/
+__pycache__/
+node_modules/
+.DS_Store
