@@ -62,6 +62,11 @@ const json = (route, o) => route.fulfill({ status: 200, contentType: "applicatio
     await page.click("#goBtn"); await page.waitForSelector(".hit", { timeout: 15000 });
     const hits = (await page.$$(".hit")).length; t.ok(hits > 0, "Suche liefert Treffer: " + hits);
     if (outDir) await page.screenshot({ path: path.join(outDir, `lodestar-${w}-${theme}-liste.png`) });
+    if (outDir) {   // Filter-Fenster für den Blick aufs Design (mit allen Oberkategorien an, damit alle Farben zu sehen sind)
+      await page.click("#filterBtn"); await page.waitForSelector("#filterSheet:not([hidden])"); await page.waitForTimeout(400);
+      await page.screenshot({ path: path.join(outDir, `lodestar-${w}-${theme}-filter.png`) });
+      await page.keyboard.press("Escape"); await page.waitForTimeout(400);
+    }
     await page.click("#settingsBtn"); await page.waitForSelector("#settingsSheet:not([hidden])");
     const body = await page.$eval("#settingsBody", e => e.innerText);
     t.ok(/Datenquellen und Lizenzen/.test(body) && /ODbL/.test(body) && /Open-Meteo/.test(body), "Datenquellen-Bereich sichtbar");
