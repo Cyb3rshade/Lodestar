@@ -322,9 +322,21 @@ fieldset.plain[hidden]{display:none}
 .set-row small a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .switch{width:52px;height:32px;flex:none;border-radius:16px;border:0;padding:3px;background:var(--line2);display:flex;transition:background .2s}
 .switch::after{content:"";width:26px;height:26px;border-radius:13px;background:var(--surf);box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .2s var(--ease)}
-.switch[aria-checked=true]{background:var(--a1)}
-.switch[aria-checked=true]::after{transform:translateX(20px);background:var(--on1)}
+.switch[aria-checked=true]{background:var(--sel);box-shadow:0 0 14px -4px var(--sel-glow)}
+.switch[aria-checked=true]::after{transform:translateX(20px);background:var(--sel-on)}
 
+.set-link{width:100%;text-align:left;border:0;background:transparent;color:var(--text);cursor:pointer;list-style:none}
+.set-link::-webkit-details-marker{display:none}
+.set-link svg{color:var(--muted);flex:none}
+.sources{overflow:hidden}
+.sources summary{min-height:64px}
+.sources[open] summary svg{transform:rotate(180deg)}
+.sources[open] summary{border-bottom:1px solid var(--line)}
+.set-row .text-btn{flex:none;padding:0 4px;color:var(--sel)}
+.primary-mini{flex:none;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--sel);color:var(--sel-on);font-weight:700;font-size:14px;box-shadow:0 6px 18px -8px var(--sel-glow)}
+.secondary-btn.danger{color:var(--err);border-color:color-mix(in srgb,var(--err) 45%,transparent)}
+#themeSeg button[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--sel),0 0 18px -6px var(--sel-glow)}
+#themeSeg button[aria-pressed=true] svg{color:var(--sel)}
 .signature{display:flex;align-items:center;justify-content:center;gap:10px;margin:28px 0 8px;font-size:14px;color:var(--muted)}
 .signature b{color:var(--text)}
 /* ===== Karte: Pins ===== */

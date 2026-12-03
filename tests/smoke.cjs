@@ -86,6 +86,9 @@ const json = (route, o) => route.fulfill({ status: 200, contentType: "applicatio
       await page.keyboard.press("Escape"); await page.waitForTimeout(400);
     }
     await page.click("#settingsBtn"); await page.waitForSelector("#settingsSheet:not([hidden])");
+    t.ok(await page.$eval("#sources", e => !e.open), "Einstellungen: Datenquellen sind zugeklappt");
+    if (outDir) { await page.waitForTimeout(250); await page.screenshot({ path: path.join(outDir, `lodestar-${w}-${theme}-einstellungen-oben.png`) }); }
+    await page.click("#sources summary"); await page.waitForTimeout(150);
     const body = await page.$eval("#settingsBody", e => e.innerText);
     t.ok(/Datenquellen und Lizenzen/.test(body) && /ODbL/.test(body) && /Open-Meteo/.test(body), "Datenquellen-Bereich sichtbar");
     if (outDir) { await page.$eval("#settingsBody", e => e.scrollTo(0, 99999)); await page.waitForTimeout(250); await page.screenshot({ path: path.join(outDir, `lodestar-${w}-${theme}-einstellungen.png`) }); }
