@@ -108,9 +108,9 @@ function renderMarkers(items){
 const highlightPin = () => poiCanvas.redraw();
 function hitHtml(r){
   const inTour = state.tour.includes(r.id);
-  const meta = isNear() ? `${esc(r.s.label)}, ${r.offRoute ? 'nicht in diesem Umkreis' : 'ca. ' + fmtMin(r.mins) + ' Fahrt'}`
-    : r.offRoute ? `${esc(r.s.label)}, nicht auf dieser Route` : `${esc(r.s.label)}, ca. +${r.mins} min`;
-  return `<li class="hit${inTour ? ' in-tour' : ''}${state.activeId === r.id ? ' active' : ''}"><span class="km">${r.km != null ? fmtKm(r.km) : ''}</span>
+  const meta = isNear() ? `${esc(r.s.label)} · ${r.offRoute ? 'nicht in diesem Umkreis' : '<span class="mins">ca. ' + fmtMin(r.mins) + ' Fahrt</span>'}`
+    : r.offRoute ? `${esc(r.s.label)} · nicht auf dieser Route` : `${esc(r.s.label)} · <span class="mins">+${r.mins} min</span>`;
+  return `<li class="hit${inTour ? ' in-tour' : ''}${state.activeId === r.id ? ' active' : ''}"><span class="km">${r.km != null ? `<b>${fmtKm(r.km)}</b><i>km</i>` : ''}</span>
     <div class="hit-main"><button type="button" class="hit-open" data-open="${esc(r.id)}">${tileHtml(r.m)}
       <span class="hit-text"><strong>${esc(r.name || r.s.label)}${state.tips.has(r.id) ? ' <small style="display:inline;color:var(--a2)">Tipp</small>' : ''}</strong><small>${meta}</small></span></button>
     ${r.offRoute || isNear() ? '' : `<button type="button" class="add" data-tour="${esc(r.id)}" aria-pressed="${inTour}" aria-label="${inTour ? 'Aus der Tour entfernen' : 'Zur Tour hinzufügen'}">${icon(inTour ? 'check' : 'plus', 18, 2.3)}</button>`}</div></li>`;
@@ -120,7 +120,7 @@ function favEntries(){
 }
 function renderList(items){
   const R = state.route;
-  if(!R) return `<div class="empty"><p><b style="color:var(--text)">Lodestar findet Ausflugsziele entlang deiner Route.</b><br>Gib Start und Ziel ein, dann siehst du Freizeitparks, Spaßbäder, Zoos, Burgen und mehr, die unterwegs nur einen kleinen Umweg entfernt sind.</p><button type="button" class="primary-btn" data-open-route>Route planen</button>${isInstalled() ? '' : `<button type="button" class="text-btn" data-open-install style="margin-top:6px;padding-left:0">${icon('install', 16, 2)} Lodestar als App installieren</button>`}</div>`;
+  if(!R) return `<div class="empty"><h3>Lodestar findet Ausflugsziele entlang deiner Route.</h3><p>Gib Start und Ziel ein, dann siehst du Freizeitparks, Spaßbäder, Zoos, Burgen und mehr, die unterwegs nur einen kleinen Umweg entfernt sind.</p><button type="button" class="primary-btn" data-open-route>Route planen</button>${isInstalled() ? '' : `<button type="button" class="text-btn" data-open-install style="margin-top:6px;padding-left:0">${icon('install', 16, 2)} Lodestar als App installieren</button>`}</div>`;
   if(state.favOnly){
     const favs = favEntries().sort((a, b) => (a.km ?? 1e12) - (b.km ?? 1e12));
     const tips = [...state.tips].map(id => state.byId.get(id)).filter(r => r && !state.favs[r.id]);
@@ -132,7 +132,7 @@ function renderList(items){
   const out = []; let leg = 0;
   const many = items.length > LIST_LIMIT ? `<div class="many"><p style="margin:0"><b>${items.length} Ziele</b> sind eine Menge. Grenze die Auswahl ein, dann wird es übersichtlicher.</p><button type="button" class="filter-btn" data-open-filter>${icon('filter', 18, 2.2)}Filter öffnen</button></div>` : '';
   for(const r of items.slice(0, state.listShown)){
-    while(leg < R.legEnds.length-1 && r.km > R.legEnds[leg]){ out.push(`<li class="stopmark"><span class="km">${fmtKm(R.legEnds[leg])}</span><b>${esc(state.stops[leg+1])}</b></li>`); leg++; }
+    while(leg < R.legEnds.length-1 && r.km > R.legEnds[leg]){ out.push(`<li class="stopmark"><span class="km"><b>${fmtKm(R.legEnds[leg])}</b><i>km</i></span><b>${esc(state.stops[leg+1])}</b></li>`); leg++; }
     out.push(hitHtml(r));
   }
   const more = items.length > state.listShown ? `<li class="more" id="listMore"><button type="button" class="secondary-btn" data-more>Weitere ${Math.min(LIST_STEP, items.length - state.listShown)} anzeigen</button></li>` : '';
@@ -177,7 +177,7 @@ function render(animate=false){
   renderQuickCats();
   const R = state.route;
   $('listTitle').textContent = state.favOnly ? 'Gemerkt' : R ? `${items.length} Ziel${items.length === 1 ? '' : 'e'}` : 'Ziele';
-  $('listSub').textContent = isNear() ? `im Umkreis von ${fmtKm(R.radius)} km, nach Entfernung sortiert` : R ? `entlang ${fmtKm(R.dist)} km, nach Strecke sortiert` : 'Plane zuerst eine Route';
+  $('listSub').textContent = isNear() ? `im Umkreis von ${fmtKm(R.radius)} km` : R ? `auf ${fmtKm(R.dist)} km Strecke` : 'Plane zuerst eine Route';
   const rc = refineCount(); $('filterBadge').hidden = !rc; $('filterBadge').textContent = rc;
   const fc = Object.keys(state.favs).length; $('favCount').textContent = fc || '';
   $('favToggle').setAttribute('aria-pressed', state.favOnly);
@@ -194,8 +194,8 @@ function renderTopbar(){
   if(!R){ $('routeTitle').textContent = 'Route planen'; $('routeSub').textContent = 'Lodestar findet Ausflugsziele unterwegs'; return; }
   const short = i => state.stopInfo[i]?.short || state.stops[i].split(',')[0];
   $('routeTitle').innerHTML = `${esc(short(0))}<span class="sep">/</span>${esc(short(state.stops.length-1))}`;
-  const cats = state.mains.size ? state.MAIN.filter(m => state.mains.has(m.id)).map(m => m.label).join(', ') : 'alle Kategorien';
-  $('routeSub').textContent = `${fmtKm(R.radius)} km Korridor${state.stops.length > 2 ? `, ${state.stops.length - 2} Zwischenstopp${state.stops.length > 3 ? 's' : ''}` : ''}, ${cats}`;
+  const via = state.stops.length - 2;
+  $('routeSub').textContent = `${fmtKm(R.dist)} km · ca. ${fmtMin(Math.round(R.dur / 60))} Fahrt${via > 0 ? ` · ${via} Stopp${via > 1 ? 's' : ''}` : ''}`;
 }
 $('favToggle').addEventListener('click', () => { state.favOnly = !state.favOnly; render(); });
 

@@ -3,6 +3,7 @@
     "id": "2026-12-03",
     "title": "Kleine Korrektur",
     "items": [
+      "Aufgeräumter: Die Kopfzeile zeigt nur noch Strecke und Fahrzeit, die Liste steht kürzer da, die Kilometer haben eine Einheit und der Umweg ist hervorgehoben. Das gewählte Ziel schimmert in Gold.",
       "Neue Kategoriefarben: ruhiger und passend zum Ottaris-Look. Die Symbole leuchten wie Sterne, und im Filter schimmert deine Auswahl in Gold.",
       "Die Quellenangabe der Karte („© OpenStreetMap-Mitwirkende“) ist wieder klein und liegt nicht mehr über der Liste."
     ]
