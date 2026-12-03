@@ -12,8 +12,14 @@ const { start, launchOptions, reporter } = require("./helpers.cjs");
   await page.goto(srv.url + "index.html");
   await page.evaluate(async () => { await caches.open("af-shell-v15"); await caches.open("af-data-v1"); });
   await page.evaluate(async () => { await navigator.serviceWorker.register("sw.js"); await navigator.serviceWorker.ready; });
-  await page.waitForFunction(async () => (await caches.keys()).includes("af-shell-__BUILD__") && !(await caches.keys()).includes("af-shell-v15"), null, { timeout: 10000 });
-  const keys = await page.evaluate(() => caches.keys());
+  // Der Service Worker löscht die alten Caches beim Aktivieren. Auf langsamen CI-Rechnern sah die Seite den gelöschten Cache noch kurz
+  // (einmal Warten und danach erneut Lesen reichte nicht): deshalb in einer Schleife lesen und genau den Stand prüfen, der die Bedingung erfüllt.
+  let keys = [];
+  for (let i = 0; i < 50; i++) {
+    keys = await page.evaluate(() => caches.keys());
+    if (keys.includes("af-shell-__BUILD__") && !keys.includes("af-shell-v15")) break;
+    await page.waitForTimeout(200);
+  }
   t.ok(keys.includes("af-shell-__BUILD__") && keys.includes("af-data-v1") && !keys.includes("af-shell-v15"), "Caches: " + keys.join(", "));
   const cached = await page.evaluate(async () => (await (await caches.open("af-shell-__BUILD__")).keys()).map(r => new URL(r.url).pathname));
   t.ok(["/fonts/plus-jakarta-sans-latin-wght-normal.woff2", "/js/start.js", "/boot.js", "/vendor/leaflet/leaflet.js", "/index.html", "/icon-512.png"].every(f => cached.includes(f)), `Shell enthält Schrift, Leaflet, Icons (${cached.length} Dateien)`);
