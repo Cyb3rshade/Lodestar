@@ -120,10 +120,13 @@ async function weather(lat, lon){
 }
 const findEntry = id => state.byId.get(id) || favEntries().find(f => f.id === id);
 function detailActions(r){
-  const inTour = state.tour.includes(r.id), fav = !!state.favs[r.id];
-  return `${r.offRoute || isNear() ? '' : `<button type="button" class="main" data-tour="${esc(r.id)}" aria-pressed="${inTour}">${icon(inTour ? 'check' : 'plus', 18, 2.3)}${inTour ? 'In deiner Tour' : 'Zur Tour'}</button>`}
+  const inTour = state.tour.includes(r.id), fav = !!state.favs[r.id], noTour = r.offRoute || isNear();
+  const nav = `https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lon}&travelmode=driving`;
+  // Eine Hauptaktion: auf der Route „Zur Tour“, sonst („Nicht auf der Route“, Umkreis) „Hierhin navigieren“. Der Rest ist leise.
+  return `${noTour ? `<a class="main" href="${nav}" target="_blank" rel="noopener">${icon('nav', 18, 2.3)}Hierhin navigieren</a>`
+      : `<button type="button" class="main" data-tour="${esc(r.id)}" aria-pressed="${inTour}">${icon(inTour ? 'check' : 'plus', 18, 2.3)}${inTour ? 'In deiner Tour' : 'Zur Tour'}</button>`}
     <button type="button" class="icon-btn" data-fav="${esc(r.id)}" aria-pressed="${fav}" aria-label="${fav ? 'Nicht mehr merken' : 'Merken'}">${icon('star')}</button>
-    <a class="icon-btn" href="https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lon}&travelmode=driving" target="_blank" rel="noopener" aria-label="Nur hierhin navigieren">${icon('nav')}</a>`;
+    ${noTour ? '' : `<a class="icon-btn" href="${nav}" target="_blank" rel="noopener" aria-label="Nur hierhin navigieren">${icon('nav')}</a>`}`;
 }
 let detailSeq = 0;
 async function openDetail(id){
@@ -137,10 +140,13 @@ async function openDetail(id){
   const menu = t['website:menu'] || t['menu:url'], phone = t.phone || t['contact:phone'];
   const menuSearch = `https://www.google.com/search?q=${enc([r.name, t['addr:city'], 'Speisekarte'].filter(Boolean).join(' '))}`;
   const gQuery = [r.name, t['addr:city']].filter(Boolean).join(', ') || `${r.lat},${r.lon}`;
-  const foodRow = r.name ? `<div class="btn-row link-row" style="margin-top:0">
-      <a class="secondary-btn" href="https://www.google.com/maps/search/?api=1&query=${enc(r.name + ' ' + (t['addr:city'] || ''))}" target="_blank" rel="noopener">${icon('star', 18)}Bewertungen auf Google</a>
-      ${isFood ? `<a class="secondary-btn" href="${esc(menu || menuSearch)}" target="_blank" rel="noopener">${icon(menu ? 'menu' : 'search', 18)}${menu ? 'Speisekarte' : 'Speisekarte suchen'}</a>` : ''}
-      ${phone ? `<a class="secondary-btn" href="tel:${esc(phone.split(';')[0].replace(/[^+\d]/g, ''))}">${icon('phone', 18)}Anrufen</a>` : ''}</div>` : '';
+  const row = (href, ic, text, ext = true) => `<a class="link-item" href="${href}"${ext ? ' target="_blank" rel="noopener"' : ''}>${icon(ic, 20)}<span>${text}</span>${icon('chev', 18)}</a>`;
+  const linkRows = [
+    r.name && row(`https://www.google.com/maps/search/?api=1&query=${enc(r.name + ' ' + (t['addr:city'] || ''))}`, 'star', 'Bewertungen auf Google'),
+    r.name && isFood && row(esc(menu || menuSearch), menu ? 'menu' : 'search', menu ? 'Speisekarte' : 'Speisekarte suchen'),
+    r.name && phone && row(`tel:${esc(phone.split(';')[0].replace(/[^+\d]/g, ''))}`, 'phone', 'Anrufen', false),
+  ].filter(Boolean);
+  const foodRow = linkRows.length ? `<div class="linklist">${linkRows.join('')}</div>` : '';
   const kidsBits = [t.kids_area && t.kids_area !== 'no' && 'Spielecke', t.highchair === 'yes' && 'Hochstuhl', t.changing_table && t.changing_table !== 'no' && 'Wickeltisch'].filter(Boolean);
   const facts = [
     t.cuisine && ['utensils', esc(cuisineText(t.cuisine))],
@@ -159,10 +165,10 @@ async function openDetail(id){
         <h2 id="detailTitle">${esc(r.name || r.s.label)}</h2>
         <p class="d-meta">${isNear() ? (r.km != null ? `${fmtKm(r.km)} km Luftlinie, ca. ${fmtMin(r.mins)} Fahrt` : 'Nicht im aktuellen Umkreis') : r.km != null ? `Bei km ${fmtKm(r.km)}, ca. ${r.mins} min Umweg` : 'Nicht auf der aktuellen Route'}${r.indoor ? ', drinnen' : ''}</p></div>
       <div class="d-actions" id="dActions">${detailActions(r)}</div>
-      ${foodRow}
       <div class="d-desc" id="dDesc"${t.wikipedia || t.wikidata ? '' : ' hidden'}><div class="shimmer" style="height:60px"></div></div>
       <div><div class="group-label" style="margin-top:0">Wetter vor Ort</div><div class="wx" id="dWx">${'<div class="shimmer" style="height:84px"></div>'.repeat(3)}</div></div>
       ${facts.length ? `<dl class="facts">${facts.map(([i, v]) => `<dt>${icon(i)}</dt><dd>${v}</dd>`).join('')}</dl>` : ''}
+      ${foodRow}
     </div>`;
   openSheet('detailSheet'); $('detailSheet').scrollTop = 0;
   if(r.lat != null){ const ll = L.latLng(r.lat, r.lon); if(!map.getBounds().pad(-.15).contains(ll)) map.panTo(ll, {animate: !reduceMotion}); }

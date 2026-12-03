@@ -57,7 +57,7 @@ function renderTour(){
     }
   });
   const extra = Math.max(0, T.dur - R.dur), n = state.tour.length;
-  body.innerHTML = `<div class="tour-top"><p class="tour-sum" style="margin:0">${fmtDur(T.dur)} Fahrt${n ? `, davon ${fmtDur(extra)} für ${n} Ziel${n > 1 ? 'e' : ''}` : ''}${settings.stay && stay ? `, dazu ${fmtDur(stay)} vor Ort` : ''}</p>
+  body.innerHTML = `<div class="tour-top"><div class="tour-sum"><b>${fmtDur(T.dur)}</b> Fahrt<small>${n ? `davon ${fmtDur(extra)} für ${n} Ziel${n > 1 ? 'e' : ''}` : 'direkt, ohne Ziele'}${settings.stay && stay ? `, dazu ${fmtDur(stay)} vor Ort` : ''}</small></div>
       <label>Abfahrt<input type="time" id="dep" value="${esc(state.plan.dep)}"></label></div>
     <ol class="timeline">${rows.join('')}</ol>
     ${n ? '' : '<p class="note">Noch keine Ziele in der Tour. Tippe in der Liste auf +.</p>'}

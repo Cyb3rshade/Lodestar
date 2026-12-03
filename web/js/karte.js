@@ -18,7 +18,8 @@ function drawRoute(animate){
   const coords = state.tour.length && state.tourRoute ? state.tourRoute.coords : R.coords;
   const a1 = cssVar('--a1'), ring = cssVar('--pinring'), line2 = cssVar('--line2');
   if(state.tour.length) L.polyline(R.coords, {color: cssVar('--muted'), weight: 3, opacity: .6, dashArray: '6 8', interactive: false}).addTo(routeLayer);
-  const glow = L.polyline(coords, {color: a1, weight: 16, opacity: .16, interactive: false}).addTo(routeLayer);
+  // Mit Tour schimmert die Linie golden, ohne Tour bläulich.
+  const glow = L.polyline(coords, {color: state.tour.length ? cssVar('--sel') : a1, weight: 16, opacity: state.tour.length ? .26 : .16, interactive: false}).addTo(routeLayer);
   const line = L.polyline(coords, {color: a1, weight: 5, opacity: 1, interactive: false}).addTo(routeLayer);
   R.points.forEach((p, i) => L.circleMarker(p, {radius: i === 0 || i === R.points.length-1 ? 8 : 6, color: a1, weight: 3, fillColor: ring, fillOpacity: 1})
     .bindTooltip(esc(state.stops[i]), {direction: 'top', offset: [0, -8]}).addTo(routeLayer));

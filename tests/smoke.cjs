@@ -93,10 +93,21 @@ const json = (route, o) => route.fulfill({ status: 200, contentType: "applicatio
     t.ok(!ext.some(x => /google|gstatic|cloudflare|cdnjs/.test(x)), "Keine Google/CDN-Verbindung (Hosts: " + ext.join(", ") + ")");
     t.ok(unmocked.length === 0, "Keine ungemockten externen Aufrufe " + unmocked.join(","));
     t.ok(errs.length === 0, "Konsole ohne Fehler " + errs.slice(0, 3).join(" | "));
-    if (outDir) {   // Detailansicht erst nach den Prüfungen: sie ruft Wetter und Fotos ab (nicht gemockt, nur fürs Bild)
+    {   // Detailansicht und Tour erst nach den Prüfungen: Detail ruft Wetter und Fotos ab (nicht gemockt, schlägt still fehl)
       await page.keyboard.press("Escape"); await page.waitForTimeout(400);
+      t.ok(await page.$eval("#tourbar", e => e.classList.contains("empty") && /Route öffnen/.test(e.textContent)), "Ohne Tour: Leiste ist nur eine leise Zeile mit „Route öffnen“");
       await page.click(".hit-open"); await page.waitForSelector("#detailSheet:not([hidden])"); await page.waitForTimeout(900);
-      await page.screenshot({ path: path.join(outDir, `lodestar-${w}-${theme}-detail.png`) });
+      t.ok(await page.locator("#dActions .main").count() === 1 && /Zur Tour/.test(await page.$eval("#dActions .main", e => e.textContent)), "Detail: genau eine Hauptaktion „Zur Tour“");
+      t.ok(await page.locator("#dActions .icon-btn").count() === 2, "Detail: Merken und Navigieren als leise Symbol-Knöpfe");
+      t.ok(await page.$eval("#detailBody", e => { const l = e.querySelector(".linklist"); return !!l && l.compareDocumentPosition(e.querySelector("#dWx")) & Node.DOCUMENT_POSITION_PRECEDING; }), "Detail: Google-Links stehen als ruhige Liste unter dem Wetter");
+      if (outDir) await page.screenshot({ path: path.join(outDir, `lodestar-${w}-${theme}-detail.png`) });
+      await page.click("#dActions .main"); await page.waitForTimeout(500);
+      t.ok(/In deiner Tour/.test(await page.$eval("#dActions .main", e => e.textContent)), "Detail: „Zur Tour“ wird zu „In deiner Tour“");
+      t.ok(await page.$eval("#tourbar", e => !e.classList.contains("empty") && /Tour mit 1 Ziel/.test(e.textContent)), "Mit Tour: Leiste zeigt „Tour mit 1 Ziel“");
+      await page.click("[data-close]:visible"); await page.waitForTimeout(450);
+      await page.click("[data-open-tour]"); await page.waitForSelector("#tourSheet.open"); await page.waitForTimeout(500);
+      t.ok(await page.locator("#tourBody .tl.place").count() === 1 && /Fahrt/.test(await page.$eval("#tourBody .tour-sum", e => e.textContent)), "Tour-Fenster: Ziel in der Zeitleiste, Fahrzeit oben");
+      if (outDir) await page.screenshot({ path: path.join(outDir, `lodestar-${w}-${theme}-tour.png`) });
     }
     await ctx.close();
   }

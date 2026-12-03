@@ -165,9 +165,12 @@ function renderTourbar(){
   if(!state.route || isNear()){ bar.hidden = true; return; }   // Tagesausflug-Tour folgt in Schritt 4
   bar.hidden = false;
   const n = state.tour.length, T = state.tourRoute, extra = T ? Math.max(0, T.dur - state.route.dur) : 0, arr = arrival();
-  bar.innerHTML = `<div class="t"><strong>${n ? `Tour mit ${n} Ziel${n > 1 ? 'en' : ''}` : 'Noch keine Ziele'}</strong>
-    <small>${n ? `+${fmtDur(extra)} Umweg${arr ? ', Ankunft ca. ' + fmtTime(arr) : ''}` : 'Tippe auf + bei einem Ziel'}</small></div>
-    <button type="button" data-open-tour>${n ? 'Tour ansehen' : 'Route öffnen'}</button>`;
+  bar.classList.toggle('empty', !n);
+  // Ohne Ziele nur eine leise Zeile (die Route lässt sich weiter öffnen), mit Zielen die Tour als Karte.
+  bar.innerHTML = n ? `<div class="t"><strong>Tour mit ${n} Ziel${n > 1 ? 'en' : ''}</strong>
+    <small>+${fmtDur(extra)} Umweg${arr ? ', Ankunft ca. ' + fmtTime(arr) : ''}</small></div>
+    <button type="button" data-open-tour>Tour ansehen</button>`
+    : `<span class="t">Tippe bei einem Ziel auf +, dann entsteht deine Tour.</span><button type="button" data-open-tour>Route öffnen</button>`;
 }
 function render(animate=false){
   const items = visible();
