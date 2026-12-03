@@ -26,7 +26,8 @@ jobs:
     timeout-minutes: 20
     outputs:
       key: ${{ steps.week.outputs.key }}
-      hit: ${{ steps.cache.outputs.cache-hit }}
+      prefix: ${{ steps.week.outputs.prefix }}
+      hit: ${{ steps.cache.outputs.cache-matched-key != '' }}
     steps:
       - uses: actions/checkout@v6
 
@@ -44,10 +45,14 @@ jobs:
           npm test
 
       # Der gefilterte Auszug wird pro Woche gecacht: Pushes am Code laden nicht jedes Mal alle Länder neu.
-      # Der Schlüssel enthält Kategorien und diese Datei (dort stehen die Länder), eine Änderung baut neu.
+      # Der Schlüssel enthält Woche und Kategorien. Der Workflow selbst gehört NICHT dazu: Ein Fix am Deploy darf
+      # nicht alle Länder neu laden. Ändert sich die Länderliste oder der Filterschritt, hier „osm“ in „osm2“ umbenennen.
       - name: Cache-Schlüssel bestimmen
         id: week
-        run: echo "key=osm-$(date +%G-%V)-${{ hashFiles('web/categories.json') }}-${{ hashFiles('.github/workflows/build.yml') }}" >> "$GITHUB_OUTPUT"
+        run: |
+          P="osm-$(date +%G-%V)-${{ hashFiles('web/categories.json') }}-"
+          echo "prefix=$P" >> "$GITHUB_OUTPUT"
+          echo "key=${P}v1" >> "$GITHUB_OUTPUT"
 
       - name: Liegt der Auszug dieser Woche schon im Cache?
         id: cache
@@ -55,6 +60,7 @@ jobs:
         with:
           path: filtered.osm.pbf
           key: ${{ steps.week.outputs.key }}
+          restore-keys: ${{ steps.week.outputs.prefix }}
           lookup-only: true
 
   laender:
@@ -109,11 +115,13 @@ jobs:
           pip install osmium
 
       - name: Auszug aus dem Cache holen
+        id: restore
         if: needs.plan.outputs.hit == 'true'
         uses: actions/cache/restore@v4
         with:
           path: filtered.osm.pbf
           key: ${{ needs.plan.outputs.key }}
+          restore-keys: ${{ needs.plan.outputs.prefix }}
           fail-on-cache-miss: true
 
       - name: Länder-Teile holen
@@ -137,8 +145,9 @@ jobs:
           ls -lh filtered.osm.pbf
 
       # Sofort speichern, nicht erst am Ende des Jobs: Ein Fehler danach (Kacheln, Deploy) kostet den Datenbau nicht mehr.
+      # Auch nach einem Treffer über das Präfix (älterer Schlüssel): dann unter dem genauen Schlüssel ablegen.
       - name: Auszug im Cache speichern
-        if: needs.plan.outputs.hit != 'true'
+        if: steps.restore.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: filtered.osm.pbf

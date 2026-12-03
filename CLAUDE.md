@@ -19,7 +19,7 @@ Ausflugsziele entlang einer Route (früher „Sidequest by Cybershade“, umbena
 
 ## Vor dem Push
 
-`npm run check` und `npm test` (oder im Workspace der Skill `release-check`). Nach Änderungen an `categories.json` oder `build.yml` lädt der nächste Deploy alle Länder neu (parallel, 30 bis 90 min je nach Geofabrik-Tempo), das vorher sagen.
+`npm run check` und `npm test` (oder im Workspace der Skill `release-check`). Nach Änderungen an `categories.json` (oder umbenanntem Cache-Präfix im Workflow) lädt der nächste Deploy alle Länder neu (parallel, 30 bis 90 min je nach Geofabrik-Tempo), das vorher sagen.
 
 ## Stand
 
