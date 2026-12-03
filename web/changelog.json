@@ -3,6 +3,8 @@
     "id": "2026-12-03",
     "title": "Kleine Korrektur",
     "items": [
+      "Filter übersichtlicher: Die Unterkategorien sind zugeklappt und öffnen sich mit einem Tipp, die Zeile zeigt, wie viele du gewählt hast. Das Suchfeld hat eine Lupe.",
+      "Route planen: Start und Ziel lassen sich mit einem Tipp tauschen, der Zwischenstopp ist ein eigener Knopf, der Regler ist golden.",
       "Aufgeräumter: Die Kopfzeile zeigt nur noch Strecke und Fahrzeit, die Liste steht kürzer da, die Kilometer haben eine Einheit und der Umweg ist hervorgehoben. Das gewählte Ziel schimmert in Gold.",
       "Neue Kategoriefarben: ruhiger und passend zum Ottaris-Look. Die Symbole leuchten wie Sterne, und im Filter schimmert deine Auswahl in Gold.",
       "Die Quellenangabe der Karte („© OpenStreetMap-Mitwirkende“) ist wieder klein und liegt nicht mehr über der Liste."

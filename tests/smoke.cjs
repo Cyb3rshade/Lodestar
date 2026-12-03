@@ -62,11 +62,24 @@ const json = (route, o) => route.fulfill({ status: 200, contentType: "applicatio
     await page.click("#goBtn"); await page.waitForSelector(".hit", { timeout: 15000 });
     const hits = (await page.$$(".hit")).length; t.ok(hits > 0, "Suche liefert Treffer: " + hits);
     if (outDir) await page.screenshot({ path: path.join(outDir, `lodestar-${w}-${theme}-liste.png`) });
-    if (outDir) {   // Filter-Fenster für den Blick aufs Design (mit allen Oberkategorien an, damit alle Farben zu sehen sind)
-      await page.click("#filterBtn"); await page.waitForSelector("#filterSheet:not([hidden])"); await page.waitForTimeout(400);
-      await page.screenshot({ path: path.join(outDir, `lodestar-${w}-${theme}-filter.png`) });
-      await page.keyboard.press("Escape"); await page.waitForTimeout(400);
-    }
+    // Filter: „genauer“-Gruppen sind zu, öffnen sich per Tipp und zeigen die Auswahl an
+    await page.click("#filterBtn"); await page.waitForSelector("#filterSheet:not([hidden])"); await page.waitForTimeout(400);
+    const grp = page.locator(".grp-head").first();
+    t.ok(await grp.getAttribute("aria-expanded") === "false" && await page.locator(".grp .chips").first().isHidden(), "Filter: Unterkategorien zunächst zugeklappt");
+    await grp.click();
+    t.ok(await page.locator(".grp-head").first().getAttribute("aria-expanded") === "true" && await page.locator(".grp .chips").first().isVisible(), "Filter: Tipp klappt die Unterkategorien auf");
+    await page.locator(".grp .chip").first().click();
+    t.ok(/1 gewählt/.test(await page.locator(".grp-head small").first().textContent()), "Filter: gewählte Unterkategorie wird in der Zeile gezählt");
+    await page.locator(".grp .chip").first().click();   // Auswahl zurücknehmen, damit der Rest des Tests unverändert läuft
+    if (outDir) await page.screenshot({ path: path.join(outDir, `lodestar-${w}-${theme}-filter.png`) });   // für den Blick aufs Design
+    await page.keyboard.press("Escape"); await page.waitForTimeout(400);
+    // Route-Fenster: Start und Ziel tauschen
+    await page.click("#routeBtn"); await page.waitForSelector("#routeSheet:not([hidden])"); await page.waitForTimeout(300);
+    const ends = () => page.$$eval("#stops input", els => [els[0].value, els[els.length - 1].value]);
+    const before = await ends(); await page.click("[data-swap]"); const after = await ends();
+    t.ok(before[0] && after[0] === before[1] && after[1] === before[0], `Start und Ziel tauschen (${before} → ${after})`);
+    await page.click("[data-swap]");   // zurück
+    await page.keyboard.press("Escape"); await page.waitForTimeout(400);
     if (outDir) {   // Routen-Fenster und Detailansicht für den Blick aufs Design
       await page.click("#routeBtn"); await page.waitForSelector("#routeSheet:not([hidden])"); await page.waitForTimeout(400);
       await page.screenshot({ path: path.join(outDir, `lodestar-${w}-${theme}-route.png`) });

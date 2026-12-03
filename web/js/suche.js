@@ -8,7 +8,7 @@ function renderStops(){
     const kind = i === 0 ? 'Start' : i === n-1 ? 'Ziel' : `Zwischenstopp ${i}`;
     const hint = i === 0 ? 'Start, z. B. Hannover' : i === n-1 ? 'Ziel, z. B. Köln' : 'Zwischenstopp';
     const tool = i === 0 ? `<button type="button" class="icon-btn flat" data-locate aria-label="Mein Standort als Start">${icon('locate')}</button>`
-      : i < n-1 ? `<button type="button" class="icon-btn flat" data-remove="${i}" aria-label="${kind} entfernen">${icon('x')}</button>` : '<span style="width:44px"></span>';
+      : i < n-1 ? `<button type="button" class="icon-btn flat" data-remove="${i}" aria-label="${kind} entfernen">${icon('x')}</button>` : `<button type="button" class="icon-btn flat" data-swap aria-label="Start und Ziel tauschen">${icon('swap')}</button>`;
     return `<li class="stop-row${i>0 && i<n-1 ? ' mid' : ''}"><span class="dot" aria-hidden="true"></span>
       <input type="text" data-stop="${i}" list="places" value="${esc(v)}" placeholder="${hint}" aria-label="${kind}" required>${tool}</li>`;
   }).join('');
@@ -35,6 +35,11 @@ $('stops').addEventListener('input', e => {
   if(!state.stopInfo[+i]) suggest(v);
 });
 $('stops').addEventListener('click', e => {
+  if(e.target.closest('[data-swap]')){
+    const l = state.stops.length - 1;
+    [state.stops[0], state.stops[l]] = [state.stops[l], state.stops[0]]; [state.stopInfo[0], state.stopInfo[l]] = [state.stopInfo[l], state.stopInfo[0]];
+    renderStops(); return;
+  }
   const rm = e.target.closest('[data-remove]');
   if(rm){ const i = +rm.dataset.remove; state.stops.splice(i, 1); state.stopInfo.splice(i, 1); renderStops(); return; }
   if(e.target.closest('[data-locate]')){
