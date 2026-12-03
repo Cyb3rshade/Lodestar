@@ -3,16 +3,17 @@
 @font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 /* ===== Farbwelten im Ottaris-Stil (Werte aus OTTARIS.md) =====
    Hell = Morgendämmerung (Creme, Nachtblau, Dunkelgold), Dunkel = Nachthimmel (Nachtblau, Hellgold, Welle).
-   a1 = Route & Filter, a2 = alles in deiner Tour, --c-* = Kategoriefarben, --o-* = Schrift darauf */
+   a1 = Route & Filter, a2 = alles in deiner Tour, --c-* = Kategoriefarben (gedämpfte Dämmerungstöne, als leuchtendes Symbol auf ruhiger Kachel),
+   --sel* = Auswahl (Gold mit Schimmer, Dunkelgold im Hellen) */
 :root, [data-theme="light"]{
   --bg:#F4EEE2; --surf:#FFFCF6; --raise:#EFE7D6; --text:#091226; --muted:#555C70; --line:rgba(9,18,38,.10); --line2:rgba(9,18,38,.20);
   --a1:#2F6699; --on1:#FFFCF6; --a2:#8E5E25; --on2:#FFFCF6; --a2soft:#F3E7CF; --err:#B3261E;
   --chip:#091226; --onchip:#F8F3EA; --chip-line:#C9934A; --bar:#091226; --onbar:#F8F3EA; --barsub:#C5CBDA; --barbtn:#E2B670; --onbarbtn:#091226;
   --pinring:#FFFCF6; --scrim:rgba(9,18,38,.42); --shadow:0 8px 24px rgba(9,18,38,.14); --hero:#E6DDC9;
   --tiles:grayscale(1) sepia(.22) brightness(1.04) contrast(.92);
-  --c-action:#E07A00; --o-action:#FFFFFF; --c-fun:#7048C8; --o-fun:#FFFFFF; --c-wellness:#C2468A; --o-wellness:#FFFFFF;
-  --c-water:#1E6FD0; --o-water:#FFFFFF; --c-animals:#8A5A2B; --o-animals:#FFFFFF; --c-nature:#2A8F47; --o-nature:#FFFFFF;
-  --c-culture:#4A4F5A; --o-culture:#FFFFFF; --c-food:#E3B100; --o-food:#091226; --c-shopping:#0F8F87; --o-shopping:#FFFFFF;
+  --c-action:#B8691A; --c-fun:#6A55B8; --c-wellness:#A8507A; --c-water:#2F6699; --c-animals:#7A5A3A;
+  --c-nature:#2F7F62; --c-culture:#5A6584; --c-food:#9A7420; --c-shopping:#B85A44;
+  --sel:#8E5E25; --sel-on:#FFFCF6; --sel-bg:#FFF6E4; --sel-glow:rgba(201,147,74,.55);
   color-scheme:light;
 }
 [data-theme="dark"]{
@@ -21,9 +22,9 @@
   --chip:#E2B670; --onchip:#091226; --chip-line:#F6DDA2; --bar:#1E2E52; --onbar:#F6DDA2; --barsub:#C9D3EA; --barbtn:#E2B670; --onbarbtn:#091226;
   --pinring:#091226; --scrim:rgba(5,9,19,.66); --shadow:0 10px 30px rgba(0,0,0,.5); --hero:#162546;
   --tiles:invert(1) grayscale(1) brightness(.74) contrast(1.15) sepia(1) hue-rotate(176deg) saturate(.9);
-  --c-action:#FFA31A; --o-action:#091226; --c-fun:#A889FF; --o-fun:#091226; --c-wellness:#FF72B6; --o-wellness:#091226;
-  --c-water:#3F7BFF; --o-water:#FFFFFF; --c-animals:#C9955D; --o-animals:#091226; --c-nature:#2FBF73; --o-nature:#091226;
-  --c-culture:#D6D6D6; --o-culture:#091226; --c-food:#FFD53D; --o-food:#091226; --c-shopping:#FF8A65; --o-shopping:#091226;
+  --c-action:#F0A24B; --c-fun:#B3A0F0; --c-wellness:#E9A0BE; --c-water:#6FA6D2; --c-animals:#D0A878;
+  --c-nature:#77C7A4; --c-culture:#BFC8DD; --c-food:#F6DDA2; --c-shopping:#EE9A80;
+  --sel:#E2B670; --sel-on:#091226; --sel-bg:#1B2A4B; --sel-glow:rgba(226,182,112,.55);
   color-scheme:dark;
 }
 :root{ --r:14px; --ease:cubic-bezier(.2,.8,.2,1); --top:76px; }
@@ -96,7 +97,8 @@ svg.i{display:block;flex:none}
 .hit.in-tour .km{color:var(--a2)}
 .hit-main{display:flex;align-items:center;gap:12px;min-width:0}
 .hit-open{flex:1;min-width:0;display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;text-align:left}
-.tile{width:42px;height:42px;flex:none;border-radius:12px;display:grid;place-items:center}
+.tile{width:42px;height:42px;flex:none;border-radius:12px;display:grid;place-items:center;color:var(--tc,var(--muted));background:color-mix(in srgb,var(--tc,var(--muted)) 14%,transparent);border:1px solid color-mix(in srgb,var(--tc,var(--muted)) 38%,transparent)}
+[data-theme="dark"] .tile svg{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--tc,transparent) 75%,transparent))}   /* Symbol leuchtet wie ein Stern */
 .hit-text{min-width:0}
 .hit-text strong{display:block;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hit-text small{display:block;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -168,17 +170,17 @@ fieldset.plain[hidden]{display:none}
 
 /* Filter */
 .cat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.cat-tile{min-height:64px;border-radius:14px;border:2px solid transparent;background:var(--raise);display:flex;align-items:center;gap:10px;padding:0 10px;text-align:left}
-.cat-tile[aria-pressed=true]{border-color:var(--a1)}
+.cat-tile{min-height:64px;border-radius:14px;border:2px solid transparent;background:var(--raise);display:flex;align-items:center;gap:10px;padding:0 10px;text-align:left;transition:box-shadow .2s,border-color .2s,background .2s}
+.cat-tile[aria-pressed=true]{border-color:var(--sel);background:var(--sel-bg);box-shadow:0 0 0 1px var(--sel),0 0 24px -4px var(--sel-glow)}
 .cat-tile .tile{width:36px;height:36px;border-radius:10px}
 .cat-tile span.t{flex:1;min-width:0}
 .cat-tile b{display:block;font-weight:700;font-size:15px}
 .cat-tile small{display:block;font-size:12px;color:var(--muted)}
-.cat-tile .chk{width:22px;height:22px;border-radius:11px;background:var(--a1);color:var(--on1);display:none;place-items:center;flex:none}
+.cat-tile .chk{width:22px;height:22px;border-radius:11px;background:var(--sel);color:var(--sel-on);display:none;place-items:center;flex:none}
 .cat-tile[aria-pressed=true] .chk{display:grid}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:transparent;font-weight:500;font-size:14px;display:inline-flex;align-items:center;gap:6px;transition:background .15s,color .15s}
-.chip[aria-pressed=true]{background:var(--a1);border-color:var(--a1);color:var(--on1)}
+.chip[aria-pressed=true]{background:var(--sel);border-color:var(--sel);color:var(--sel-on)}
 .chip .n{opacity:.7;font-variant-numeric:tabular-nums}
 .chip .dotc{width:10px;height:10px;border-radius:5px;box-shadow:0 0 0 2px var(--pinring)}
 .seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--raise)}

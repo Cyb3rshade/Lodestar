@@ -35,5 +35,5 @@ const ICONS = {
 const icon = (n, s=20, w=1.9) => `<svg class="i" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-${ICONS[n] ? n : 'pin'}"/></svg>`;
 const MAIN_ICON = {action:'wheel', fun:'dice', wellness:'spa', water:'wave', animals:'paw', nature:'tree', culture:'museum', food:'utensils', shopping:'bag'};
 const catIcon = m => MAIN_ICON[m?.id] || 'pin';
-const tileHtml = (m, size=42, is=22) => `<span class="tile" style="width:${size}px;height:${size}px;background:var(--c-${m.id},#777);color:var(--o-${m.id},#fff)">${icon(catIcon(m), is, 1.8)}</span>`;
+const tileHtml = (m, size=42, is=22) => `<span class="tile" style="width:${size}px;height:${size}px;--tc:var(--c-${m.id},#777)">${icon(catIcon(m), is, 1.8)}</span>`;
 function paintIcons(root=document){ root.querySelectorAll('[data-icon]').forEach(el => { if(!el.dataset.painted){ el.innerHTML = icon(el.dataset.icon); el.dataset.painted = 1; } }); }

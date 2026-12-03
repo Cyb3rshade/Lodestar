@@ -63,7 +63,9 @@ Orte per Photon auflösen (Koordinaten und lesbare Bezeichnung in `state.stopInf
 ## Design (Ottaris)
 
 - Farben nur über Variablen in `style.css` (`:root` und `[data-theme="dark"]`, Werte aus `../../OTTARIS.md`), beide Themes gleichwertig. Hell: Creme, Nachtblau, Dunkelgold. Dunkel: Nachtblau, Hellgold, Welle. Hauptknopf hell nachtblau mit Goldlinie, dunkel gold.
-- `--a1` Route und Filter, `--a2` alles in deiner Tour, `--c-<kategorie>` und `--o-<kategorie>` Kategoriefarbe und Schrift darauf. Neue Oberkategorie: Farbe für beide Themes ergänzen und Symbol in `MAIN_ICON`. Kontraste mindestens 4,5 : 1 für Text.
+- `--a1` Route und Filter, `--a2` alles in deiner Tour, `--c-<kategorie>` Kategoriefarbe. Neue Oberkategorie: Farbe für beide Themes ergänzen und Symbol in `MAIN_ICON`. Kontraste mindestens 4,5 : 1 für Text, bei Symbolen und Pins mindestens 3 : 1.
+- **Kategoriefarben (3.12.2026, Melvin: „Ottaris Look, Feel und Glow“, Variante „Sternbild“):** gedämpfte Dämmerungstöne statt Regenbogen. Die Kachel (`.tile`) ist ruhig (Farbe zu 14 % in die Fläche gemischt, feine Linie), nur das **Symbol leuchtet** in der Kategoriefarbe (im Dunkeln mit `drop-shadow`). Die Farbe kommt über `--tc` an der Kachel (`tileHtml()` in `symbole.js`), es gibt keine Schriftfarbe mehr auf farbigem Grund (`--o-*` entfielen). Karte (Pins, Bündel) nutzt dieselben `--c-*`.
+- **Auswahl in Gold mit Schimmer** (`--sel`, `--sel-on`, `--sel-bg`, `--sel-glow`): Kategorie-Kacheln im Filter (Rahmen, Häkchen, sanfter Glanz) und gewählte Chips. Hell Dunkelgold `#8E5E25`, dunkel Gold `#E2B670`. Blau (`--a1`) bleibt für Route, Fokus und Links. Weitere Stellen mit Schimmer (Hauptknopf, Kopfzeile, Karten) sind offen, Melvin hat noch nicht entschieden.
 - Schrift Plus Jakarta Sans, lokal. Kartenkacheln werden per CSS-Filter getönt (hell warm-grau, dunkel nachtblau).
 
 ## UI-Regeln (Styleguide „Wohlfühlen“)
