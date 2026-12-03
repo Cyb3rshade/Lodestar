@@ -164,6 +164,9 @@ jobs:
 
   deploy:
     needs: daten
+    # Ohne diese Bedingung wird der Job übersprungen, sobald weiter oben in der Kette ein Job übersprungen wurde
+    # (laender fällt bei einem Cache-Treffer absichtlich aus).
+    if: ${{ !cancelled() && needs.daten.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
