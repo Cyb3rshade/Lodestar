@@ -67,6 +67,11 @@ const json = (route, o) => route.fulfill({ status: 200, contentType: "applicatio
       await page.screenshot({ path: path.join(outDir, `lodestar-${w}-${theme}-filter.png`) });
       await page.keyboard.press("Escape"); await page.waitForTimeout(400);
     }
+    if (outDir) {   // Routen-Fenster und Detailansicht für den Blick aufs Design
+      await page.click("#routeBtn"); await page.waitForSelector("#routeSheet:not([hidden])"); await page.waitForTimeout(400);
+      await page.screenshot({ path: path.join(outDir, `lodestar-${w}-${theme}-route.png`) });
+      await page.keyboard.press("Escape"); await page.waitForTimeout(400);
+    }
     await page.click("#settingsBtn"); await page.waitForSelector("#settingsSheet:not([hidden])");
     const body = await page.$eval("#settingsBody", e => e.innerText);
     t.ok(/Datenquellen und Lizenzen/.test(body) && /ODbL/.test(body) && /Open-Meteo/.test(body), "Datenquellen-Bereich sichtbar");
@@ -75,6 +80,11 @@ const json = (route, o) => route.fulfill({ status: 200, contentType: "applicatio
     t.ok(!ext.some(x => /google|gstatic|cloudflare|cdnjs/.test(x)), "Keine Google/CDN-Verbindung (Hosts: " + ext.join(", ") + ")");
     t.ok(unmocked.length === 0, "Keine ungemockten externen Aufrufe " + unmocked.join(","));
     t.ok(errs.length === 0, "Konsole ohne Fehler " + errs.slice(0, 3).join(" | "));
+    if (outDir) {   // Detailansicht erst nach den Prüfungen: sie ruft Wetter und Fotos ab (nicht gemockt, nur fürs Bild)
+      await page.keyboard.press("Escape"); await page.waitForTimeout(400);
+      await page.click(".hit-open"); await page.waitForSelector("#detailSheet:not([hidden])"); await page.waitForTimeout(900);
+      await page.screenshot({ path: path.join(outDir, `lodestar-${w}-${theme}-detail.png`) });
+    }
     await ctx.close();
   }
 
