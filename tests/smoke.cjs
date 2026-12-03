@@ -47,6 +47,15 @@ const json = (route, o) => route.fulfill({ status: 200, contentType: "applicatio
     t.ok(await page.evaluate(async () => { await document.fonts.load("700 16px \"Plus Jakarta Sans\""); return document.fonts.check("700 16px \"Plus Jakarta Sans\""); }), "Plus Jakarta Sans geladen");
     t.ok(await page.evaluate(() => document.documentElement.dataset.theme) === theme, "Theme " + theme);
     t.ok(/openstreetmap\.org\/copyright/.test(await page.$eval(".leaflet-control-attribution", e => e.innerHTML)), "Attribution mit Link");
+    // Quellenangabe: klein (nicht die Textgröße der App) und nie über dem Panel (Leaflet-Controls haben z-index 1000, das Panel 650)
+    t.ok(await page.$eval(".leaflet-control-attribution", e => parseFloat(getComputedStyle(e).fontSize) <= 12), "Attribution klein (höchstens 12 px)");
+    if (w < 760) {
+      await page.keyboard.press("Escape"); await page.waitForTimeout(450);
+      await page.evaluate(() => { document.getElementById("panel").style.setProperty("--panel-h", "700px"); document.documentElement.style.setProperty("--panel-visible", innerHeight * .52 + "px"); });
+      await page.waitForTimeout(500);
+      t.ok(await page.evaluate(() => { const a = document.querySelector(".leaflet-control-attribution").getBoundingClientRect(); const el = document.elementFromPoint(a.left + a.width / 2, a.top + a.height / 2); return !el || !el.closest(".leaflet-control-attribution"); }), "Attribution liegt bei hohem Panel nicht über dem Panel");
+      await page.evaluate(() => { document.getElementById("panel").style.removeProperty("--panel-h"); document.documentElement.style.removeProperty("--panel-visible"); });
+    }
     if (await page.$eval("#routeSheet", e => e.hidden)) await page.click("#routeBtn");
     await page.waitForSelector("#stops input"); const inputs = await page.$$("#stops input");
     await inputs[0].fill("Hannover"); await inputs[inputs.length - 1].fill("Köln");

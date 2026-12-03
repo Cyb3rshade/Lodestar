@@ -39,11 +39,11 @@ svg.i{display:block;flex:none}
 
 /* ===== Grundgerüst ===== */
 .app{position:fixed;inset:0}
-.map-area{position:absolute;inset:0;background:var(--bg)}
+.map-area{position:absolute;inset:0;background:var(--bg);isolation:isolate}   /* Leaflets Bedienelemente (z-index bis 1000) bleiben hinter dem Panel (650) */
 #map{position:absolute;inset:0;background:var(--bg)}
 .leaflet-tile-pane{filter:var(--tiles)}
-.leaflet-container{font:inherit;background:var(--bg)}
-.leaflet-control-attribution{background:color-mix(in srgb,var(--surf) 80%,transparent)!important;color:var(--muted)!important}
+.leaflet-container{font-family:inherit;background:var(--bg)}   /* nur die Schriftart erben: Leaflet setzt die Größe (12 px) selbst */
+.leaflet-control-attribution{background:color-mix(in srgb,var(--surf) 80%,transparent)!important;color:var(--muted)!important;font-size:11px;line-height:1.5}
 .leaflet-control-attribution a{color:var(--muted)!important}
 .leaflet-bar a{background:var(--surf);color:var(--text);border-color:var(--line)!important}
 

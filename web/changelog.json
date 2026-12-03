@@ -1,5 +1,12 @@
 [
   {
+    "id": "2026-12-03",
+    "title": "Kleine Korrektur",
+    "items": [
+      "Die Quellenangabe der Karte („© OpenStreetMap-Mitwirkende“) ist wieder klein und liegt nicht mehr über der Liste."
+    ]
+  },
+  {
     "id": "2026-12-02",
     "title": "Aus Sidequest wird Lodestar",
     "items": [
