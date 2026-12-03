@@ -19,10 +19,11 @@ Ausflugsziele entlang einer Route (früher „Sidequest by Cybershade“, umbena
 
 ## Vor dem Push
 
-`npm run check` und `npm test` (oder im Workspace der Skill `release-check`). Nach Änderungen an `categories.json` oder `build.yml` lädt der nächste Deploy alle Länder neu (30–45 min), das vorher sagen.
+`npm run check` und `npm test` (oder im Workspace der Skill `release-check`). Nach Änderungen an `categories.json` oder `build.yml` lädt der nächste Deploy alle Länder neu (parallel, 30 bis 90 min je nach Geofabrik-Tempo), das vorher sagen.
 
 ## Stand
 
 - **2.12.2026:** Umbau von Sidequest zu Lodestar: neuer Name, Ottaris-Design (Nachtblau, Gold, Creme, Plus Jakarta Sans), neues Icon (goldener Pin mit Leitstern), Module statt einer `app.js`, strenge CSP, Tests und CI im Repo, Bilder verbessert (OSM-Tag `wikimedia_commons`, parallele Abfragen, Platzhalter), Merkliste mit „Rückgängig“, Datenübernahme von der alten Adresse.
+- **3.12.2026:** Erster Deploy scheiterte in `deploy-pages` (GitHub fand das Artefakt nicht) und verlor den 2-Stunden-Datenbau, weil der Cache erst am Jobende gespeichert wird. Workflow umgebaut: Länder parallel auf eigenen Runnern, Cache sofort gespeichert, Deploy als eigener Job (`docs/betrieb.md`).
 - Offen (Melvin): Subdomain einrichten (`docs/betrieb.md`, Schritt 3 bis 5), dann die alte Adresse umstellen (Vorlage `tools/weiterleitung/sidequest-zu-lodestar/` im Kit), Kachel auf `ottaris.com`, Code-Lizenz festlegen (ohne Lizenz gilt „alle Rechte vorbehalten“), Markenprüfung für „Lodestar“ (Klassen 9 und 42, vor einem Store-Auftritt).
 - Ideen: „Geöffnet bei Ankunft“, echte Umweg-Minuten, Rundtour, Ladestationen, Lieblingsfilter, Rundgang für neue Nutzer.

@@ -2,12 +2,14 @@
 
 ## Deploy
 
-Push auf `main` startet `.github/workflows/build.yml` (ein Job, `concurrency: pages`):
+Push auf `main` startet `.github/workflows/build.yml` (`concurrency: pages`) mit vier Jobs:
 
-1. `scripts/check.sh`: Keys und Tokens, Manifest, Changelog, Kategorien, Syntax (JS, Python, Skript-Reihenfolge), nichts von außen, keine alten Namen in der Oberfläche
-2. Browser-Tests (`npm test`) mit gemockten Diensten, **vor** dem langen Datenbau
-3. Länder laden, filtern, zusammenführen, Kacheln bauen (Auszug pro Kalenderwoche gecacht)
-4. Version stempeln (`__BUILD__` in `js/kern.js` und `sw.js`, dazu `version.json`), `web/` als `_site/` veröffentlichen
+1. **plan:** `scripts/check.sh` (Keys und Tokens, Manifest, Changelog, Kategorien, Syntax, Skript-Reihenfolge, nichts von außen, keine alten Namen), Browser-Tests (`npm test`) mit gemockten Diensten, dann die Frage, ob der gefilterte Auszug dieser Woche schon im Cache liegt (Schlüssel `osm-<Woche>-<Hash categories.json>-<Hash build.yml>`)
+2. **laender:** nur ohne Cache-Treffer. Jedes Land (Liste im `matrix` der Datei) läuft auf einem **eigenen Runner**, höchstens 5 gleichzeitig: laden, mit `osmium tags-filter` filtern, als kleines Artefakt `part-<land>` hochladen. Ein hängendes Land stoppt die anderen nicht, „Re-run failed jobs“ holt nur das fehlende nach
+3. **daten:** Teile zusammenführen (`osmium merge`, dann `time-filter`), Auszug **sofort** im Cache speichern, Kacheln bauen, Version stempeln (`__BUILD__` in `js/kern.js` und `sw.js`, dazu `version.json`), `web/` als `_site/` hochladen
+4. **deploy:** nur `deploy-pages`. Meldet GitHub dort „No artifacts named github-pages“ (passierte beim ersten Lauf am 2.12.2026, obwohl der Upload geklappt hatte), reicht „Re-run failed jobs“: nur dieser Job läuft neu, nach Sekunden, das Artefakt bleibt 3 Tage
+
+**Dauer:** mit Cache wenige Minuten. Ohne Cache (neue Woche, geänderte `categories.json` oder `build.yml`) hängt es an Geofabrik: der erste Lauf lud alle Länder nacheinander in 2 h 03 min (Frankreich allein 62 min, Deutschland 3 min), der Kachelbau braucht rund 8 min. Parallel zählt nur das langsamste Land. Der Cache ist ein Teil des Workflows, nie von Hand löschen müssen.
 
 Zusätzlich jeden Montag 03:00 UTC für frische OSM-Daten und von Hand („Run workflow“). `ci.yml` prüft Branches und Pull Requests ohne Datenbau und ohne Deploy. Dependabot schlägt monatlich neue Versionen der Actions und der Testwerkzeuge vor.
 
