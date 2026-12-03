@@ -157,7 +157,7 @@ jobs:
           echo "### Lodestar Version ${VERSION}" >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
           retention-days: 3       # ein neuer Versuch am nächsten Tag soll das Artefakt noch finden
