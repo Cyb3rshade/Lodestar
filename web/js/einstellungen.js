@@ -31,6 +31,7 @@ function renderSettings(){
     </div>
     <div class="group-label">Über Lodestar</div>
     <div class="set-group">
+      <button type="button" class="set-row set-link" id="openRundgang"><div class="t"><b>Rundgang ansehen</b><small>Die wichtigsten Stellen der App in einer halben Minute</small></div>${icon('chev', 18, 2)}</button>
       <button type="button" class="set-row set-link" id="openNews"><div class="t"><b>Was ist neu</b><small>Die letzten Änderungen an Lodestar</small></div>${icon('chev', 18, 2)}</button>
       <div class="set-row"><div class="t"><b>Version</b><small>${isDev ? 'Entwicklungsstand' : esc(BUILD)}${state.update ? ', neuere Version verfügbar' : ''}</small></div>
         <button type="button" class="${state.update ? 'primary-mini' : 'text-btn'}" id="${state.update ? 'doUpdate' : 'checkUpdate'}">${state.update ? 'Aktualisieren' : 'Nach Updates suchen'}</button></div>
@@ -52,7 +53,8 @@ $('settingsBody').addEventListener('click', e => {
   if(th){ settings.theme = th.dataset.themeSet; saveSettings(); applyTheme(); renderSettings(); render(); return; }
   if(e.target.id === 'checkUpdate'){ checkUpdate(true); return; }
   if(e.target.id === 'doUpdate'){ applyUpdate(); return; }
-  if(e.target.id === 'openNews'){ openSheet('newsSheet'); return; }
+  if(e.target.closest('#openRundgang')){ if(!state.route){ toast('Plane zuerst eine Route, dann zeige ich dir alles'); return; } closeSheet(); setTimeout(startRundgang, 360); return; }
+  if(e.target.closest('#openNews')){ openSheet('newsSheet'); return; }
   if(e.target.id === 'setStay'){ settings.stay = !settings.stay; saveSettings(); renderSettings(); renderTourbar(); return; }
   if(e.target.id === 'setNamed'){ settings.named = !settings.named; saveSettings(); renderSettings(); render(); return; }
   if(e.target.id === 'clearFavs' && Object.keys(state.favs).length){

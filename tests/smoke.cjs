@@ -62,6 +62,27 @@ const json = (route, o) => route.fulfill({ status: 200, contentType: "applicatio
     await page.click("#goBtn"); await page.waitForSelector(".hit", { timeout: 15000 });
     const hits = (await page.$$(".hit")).length; t.ok(hits > 0, "Suche liefert Treffer: " + hits);
     if (outDir) await page.screenshot({ path: path.join(outDir, `lodestar-${w}-${theme}-liste.png`) });
+    // Rundgang: leises Angebot nach der ersten Suche, Spotlight-Schritte in der echten Oberfläche, Ende mit „Fertig“
+    await page.waitForSelector("#updateBar:not([hidden])", { timeout: 4000 });
+    t.ok(/Rundgang/.test(await page.$eval("#barText", e => e.textContent)), "Rundgang: Angebot nach der ersten Suche");
+    t.ok(await page.evaluate(() => localStorage.getItem("af-rundgang")) === "1", "Rundgang: Angebot wird nur einmal gemacht");
+    await page.click("#barGo"); await page.waitForSelector(".rg-tip h3", { timeout: 4000 });
+    const titles = []; let shot = 0;
+    for (let n = 0; n < 12 && await page.locator(".rg").count(); n++) {
+      await page.waitForTimeout(450);
+      const box = await page.evaluate(() => { const sp = document.querySelector(".rg-spot").getBoundingClientRect(), tp = document.querySelector(".rg-tip").getBoundingClientRect();
+        return { inView: tp.left >= 0 && tp.right <= innerWidth && tp.top >= 0 && tp.bottom <= innerHeight, overlap: !(tp.bottom <= sp.top || tp.top >= sp.bottom), title: document.querySelector(".rg-tip h3").textContent }; });
+      titles.push(box.title);
+      t.ok(box.inView && !box.overlap, `Rundgang „${box.title}“: Karte im Bild und verdeckt die Stelle nicht`);
+      if (outDir && ++shot <= 3) await page.screenshot({ path: path.join(outDir, `lodestar-${w}-${theme}-rundgang${shot}.png`) });
+      await page.click(".rg-tip [data-rg=next]");
+    }
+    t.ok(titles.length >= 5 && titles[0] === "Deine Strecke", "Rundgang: " + titles.length + " Schritte, beginnt mit der Strecke");
+    t.ok(await page.locator(".rg").count() === 0, "Rundgang: endet nach „Fertig“");
+    await page.waitForTimeout(300);
+    // Escape beendet den Rundgang ebenfalls, ohne ein Fenster zu öffnen
+    await page.evaluate(() => startRundgang()); await page.waitForSelector(".rg-tip h3", { timeout: 4000 }); await page.keyboard.press("Escape");
+    t.ok(await page.locator(".rg").count() === 0 && await page.$eval("#routeSheet", e => e.hidden), "Rundgang: Escape beendet ihn");
     // Filter: „genauer“-Gruppen sind zu, öffnen sich per Tipp und zeigen die Auswahl an
     await page.click("#filterBtn"); await page.waitForSelector("#filterSheet:not([hidden])"); await page.waitForTimeout(400);
     const grp = page.locator(".grp-head").first();

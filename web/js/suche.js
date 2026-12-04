@@ -148,7 +148,7 @@ async function searchNear(){
     const found = visible().length;
     if(found > LIST_LIMIT){ toast(`${found} Ziele gefunden, grenze die Auswahl ein`); setTimeout(() => openSheet('filterSheet'), 600); }
   }catch(err){ routeStatus(err.message, true); openSheet('routeSheet'); }
-  finally{ $('goBtn').disabled = false; setProgress(null); }
+  finally{ $('goBtn').disabled = false; setProgress(null); offerRundgang(); }
 }
 
 let sugT, sugCtl;
@@ -269,7 +269,7 @@ async function search(ev){
     const found = visible().length;
     if(found > LIST_LIMIT){ toast(`${found} Ziele gefunden, grenze die Auswahl ein`); setTimeout(() => openSheet('filterSheet'), 600); }
   }catch(err){ routeStatus(err.message, true); openSheet('routeSheet'); }
-  finally{ $('goBtn').disabled = false; setProgress(null); }
+  finally{ $('goBtn').disabled = false; setProgress(null); offerRundgang(); }
 }
 $('routeForm').addEventListener('submit', search);
 $('radius').addEventListener('input', e => { const grow = state.maxOff >= state.radius; state.radius = +e.target.value * 1000; if(grow) state.maxOff = state.radius; $('radiusOut').textContent = e.target.value + ' km'; });

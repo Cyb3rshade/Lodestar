@@ -1,7 +1,7 @@
 // Lodestar by Ottaris. Offline-Cache: App-Dateien netzwerk-zuerst, Datenkacheln cache-zuerst (URLs sind pro Datenstand versioniert).
 // __BUILD__ setzt der Deploy-Workflow bei jedem Deploy automatisch – nichts von Hand hochzählen.
 const SHELL = 'af-shell-__BUILD__', DATA = 'af-data-v1';
-const FILES = ['./', 'index.html', 'style.css', 'boot.js', 'js/kern.js', 'js/umzug.js', 'js/symbole.js', 'js/theme.js', 'js/zustand.js', 'js/karte.js', 'js/suche.js', 'js/filter.js', 'js/anzeige.js', 'js/overlays.js', 'js/detail.js', 'js/tour.js', 'js/installieren.js', 'js/updates.js', 'js/einstellungen.js', 'js/teilen.js', 'js/start.js', 'categories.json', 'manifest.webmanifest',
+const FILES = ['./', 'index.html', 'style.css', 'boot.js', 'js/kern.js', 'js/umzug.js', 'js/symbole.js', 'js/theme.js', 'js/zustand.js', 'js/karte.js', 'js/suche.js', 'js/filter.js', 'js/anzeige.js', 'js/overlays.js', 'js/detail.js', 'js/tour.js', 'js/installieren.js', 'js/updates.js', 'js/einstellungen.js', 'js/teilen.js', 'js/rundgang.js', 'js/start.js', 'categories.json', 'manifest.webmanifest',
   'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon-32.png', 'favicon-48.png',
   'fonts/plus-jakarta-sans-latin-wght-normal.woff2', 'fonts/plus-jakarta-sans-latin-ext-wght-normal.woff2', 'img/ottaris-zeichen.svg',
   'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css'];
