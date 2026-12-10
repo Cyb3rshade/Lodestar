@@ -29,7 +29,7 @@ jobs:
       prefix: ${{ steps.week.outputs.prefix }}
       hit: ${{ steps.cache.outputs.cache-matched-key != '' }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Prüfen (Keys, Dateien, Syntax, nichts von außen)
         run: bash scripts/check.sh
@@ -75,7 +75,7 @@ jobs:
         # Geofabrik-Pfade unter europe/ (große zuerst). Hier Länder ergänzen oder entfernen.
         land: [france, germany, poland, netherlands, czech-republic, austria, switzerland, denmark, belgium, luxembourg]
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Werkzeuge installieren
         run: |
           for i in 1 2 3; do sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool && break; echo "Paketquelle hakt (Versuch $i), neuer Versuch in 20 s"; sleep 20; done
@@ -104,7 +104,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
