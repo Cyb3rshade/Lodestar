@@ -325,6 +325,8 @@ fieldset.plain[hidden]{display:none}
 .switch[aria-checked=true]{background:var(--sel);box-shadow:0 0 14px -4px var(--sel-glow)}
 .switch[aria-checked=true]::after{transform:translateX(20px);background:var(--sel-on)}
 
+.set-sub{padding:14px 16px 4px;font-weight:600;font-size:13px;color:var(--muted);border-top:1px solid var(--line)}
+.set-row a b{color:var(--a1);text-decoration:underline;text-underline-offset:2px}
 .set-link{width:100%;text-align:left;border:0;background:transparent;color:var(--text);cursor:pointer;list-style:none}
 .set-link::-webkit-details-marker{display:none}
 .set-link svg{color:var(--muted);flex:none}

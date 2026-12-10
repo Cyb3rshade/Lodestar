@@ -24,7 +24,7 @@ Wie bei Rare Drop liegt die App auf einer eigenen Subdomain von `ottaris.com`, h
 3. **DNS bei Cloudflare:** `ottaris.com` → *DNS* → *Add record*: Typ **CNAME**, Name `lodestar`, Ziel `cyb3rshade.github.io`, Proxy-Status **DNS only** (graues Wölkchen, sonst kann GitHub kein Zertifikat ausstellen).
 4. **Domain im Repo eintragen:** *Settings* → *Pages* → *Custom domain*: `lodestar.ottaris.com` → *Save*. GitHub prüft den DNS-Eintrag (bis zu einer Stunde). Die Bestätigung der Domain `ottaris.com` im Konto (TXT-Eintrag `_github-pages-challenge-…`) gilt auch für Subdomains.
 5. **HTTPS:** Wenn der Haken grün ist, *Enforce HTTPS* anhaken. Das Zertifikat kommt von selbst, meist nach wenigen Minuten.
-6. **Prüfen:** `https://lodestar.ottaris.com` öffnen, Suche Hannover → Köln, in den Einstellungen „Datenquellen und Lizenzen“ ansehen.
+6. **Prüfen:** `https://lodestar.ottaris.com` öffnen, Suche Hannover → Köln, in den Einstellungen „Datenschutz und Quellen“ ansehen.
 
 Die Domain `ottaris.com` selbst hängt am Repo `ottaris-web`. Das bleibt unberührt, denn die Subdomain gehört zu **diesem** Repo, und alle anderen Apps unter `cyb3rshade.github.io/<repo>` ändern sich nicht.
 

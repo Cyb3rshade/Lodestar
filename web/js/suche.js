@@ -153,7 +153,7 @@ async function searchNear(){
 
 let sugT, sugCtl;
 function suggest(q){
-  clearTimeout(sugT); if(q.trim().length < 3) return;
+  clearTimeout(sugT); if(!settings.suggest || q.trim().length < 3) return;   // Vorschläge sind abschaltbar: dann geht beim Tippen nichts an Photon
   sugT = setTimeout(async () => {
     sugCtl?.abort(); sugCtl = new AbortController();
     try{

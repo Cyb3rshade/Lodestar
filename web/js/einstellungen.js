@@ -16,6 +16,15 @@ function renderSettings(){
     ['Wetter', '<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0)'],
     ['Technik', 'Karte mit Leaflet (BSD-2), Schrift Plus Jakarta Sans (SIL OFL 1.1)'],
   ];
+  const flow = [
+    ['Beim Öffnen', 'Die Seite liegt bei GitHub Pages. GitHub sieht deine IP-Adresse.'],
+    ['Karte ansehen', 'Die Kartenkacheln kommen von OpenStreetMap: IP-Adresse und der gezeigte Kartenausschnitt.'],
+    ['Beim Tippen', settings.suggest ? 'Photon (Komoot) sieht deine IP-Adresse und den getippten Ort. Du kannst das oben ausschalten.' : 'Nichts. Die Ortsvorschläge sind aus.'],
+    ['Route suchen', 'Photon: der Ort. OSRM: die Koordinaten von Start, Ziel und Stopps. Beide sehen deine IP-Adresse.'],
+    ['Ziel öffnen', 'Open-Meteo, Wikipedia, Wikidata und Wikimedia Commons sehen deine IP-Adresse und die Koordinate oder den Namen des Ziels, nicht deinen Standort.'],
+    ['Mein Standort', 'Deine Position bleibt im Browser. Nur wenn du danach suchst, gehen die Koordinaten wie bei einer Route an Photon und OSRM.'],
+    ['Nur auf Tipp', 'Google Maps (Navigation, Bewertungen, Speisekarte) öffnet sich erst, wenn du den Link antippst. Dann gilt Googles Datenschutz.'],
+  ];
   // Reihenfolge nach Gebrauch: Häufiges oben, Selten darunter, Unumkehrbares ganz unten (STYLEGUIDE „Wohlfühlen“)
   $('settingsBody').innerHTML = `
     ${isInstalled() ? '' : `<button type="button" class="install-card" data-open-install>${icon('install', 22, 2)}<span><b>Als App installieren</b><small>Anleitung für ${esc(installSteps().name)}</small></span>${icon('chev', 18, 2)}</button>`}
@@ -26,6 +35,7 @@ function renderSettings(){
     <div class="set-group">
       <div class="set-row"><div class="t"><b>Standard-Korridor</b><small>Wie weit Ziele von der Route entfernt sein dürfen. Gilt ab der nächsten Suche</small></div>
         <select id="setRadius" aria-label="Standard-Korridor">${[2, 5, 8, 10, 15, 20, 25].map(v => `<option value="${v}"${settings.radius === v ? ' selected' : ''}>${v} km</option>`).join('')}</select></div>
+      <div class="set-row"><div class="t"><b>Ortsvorschläge beim Tippen</b><small>Zeigt beim Tippen passende Orte. Dafür sieht der Suchdienst schon deine Eingabe. Aus: Die Suche startet erst beim Absenden</small></div>${sw('setSuggest', settings.suggest, 'Ortsvorschläge beim Tippen')}</div>
       <div class="set-row"><div class="t"><b>Nur Orte mit Namen</b><small>Blendet unbenannte Badestellen, Aussichtspunkte und Ähnliches aus</small></div>${sw('setNamed', settings.named, 'Nur Orte mit Namen')}</div>
       <div class="set-row"><div class="t"><b>Aufenthaltsdauer planen</b><small>Pro Ziel eine Dauer angeben, die Ankunftszeit rechnet sie mit ein</small></div>${sw('setStay', settings.stay, 'Aufenthaltsdauer planen')}</div>
     </div>
@@ -38,9 +48,13 @@ function renderSettings(){
       <div class="set-row"><div class="t"><b>Kartendaten</b><small>OpenStreetMap, ${esc(meta)}</small></div></div>
     </div>
     <details class="set-group sources" id="sources"${sourcesOpen ? ' open' : ''}>
-      <summary class="set-row set-link"><div class="t"><b>Datenquellen und Lizenzen</b><small>Woher Karte, Fotos und Wetter kommen</small></div>${icon('down', 18, 2)}</summary>
+      <summary class="set-row set-link"><div class="t"><b>Datenschutz und Quellen</b><small>Was wohin geht, woher Karte, Fotos und Wetter kommen</small></div>${icon('down', 18, 2)}</summary>
+      <div class="set-row"><div class="t"><small>Lodestar speichert nichts auf einem Server und zählt nichts. Merkliste, Einstellungen und letzte Route bleiben auf deinem Gerät. Für Karte, Suche und Route fragt die App Dienste an, die dabei deine IP-Adresse und die Anfrage sehen.</small></div></div>
+      <div class="set-sub">Was geht wohin, und wann</div>
+      ${flow.map(([h, t]) => `<div class="set-row"><div class="t"><b>${h}</b><small>${t}</small></div></div>`).join('')}
+      <div class="set-row"><div class="t"><a href="https://ottaris.com/datenschutz.html" target="_blank" rel="noopener noreferrer"><b>Ganze Datenschutzerklärung</b></a></div></div>
+      <div class="set-sub">Quellen und Lizenzen</div>
       ${src.map(([h, t]) => `<div class="set-row"><div class="t"><b>${h}</b><small>${t}</small></div></div>`).join('')}
-      <div class="set-row"><div class="t"><small>Beim Suchen, bei der Karte und beim Öffnen eines Ziels fragt die App diese Dienste an. Sie sehen dabei deine IP-Adresse. Lodestar selbst speichert nichts auf einem Server.</small></div></div>
     </details>
     <div class="group-label">Deine Daten</div>
     <div class="set-group">
@@ -56,6 +70,7 @@ $('settingsBody').addEventListener('click', e => {
   if(e.target.closest('#openRundgang')){ if(!state.route){ toast('Plane zuerst eine Route, dann zeige ich dir alles'); return; } closeSheet(); setTimeout(startRundgang, 360); return; }
   if(e.target.closest('#openNews')){ openSheet('newsSheet'); return; }
   if(e.target.id === 'setStay'){ settings.stay = !settings.stay; saveSettings(); renderSettings(); renderTourbar(); return; }
+  if(e.target.id === 'setSuggest'){ settings.suggest = !settings.suggest; saveSettings(); if(!settings.suggest){ clearTimeout(sugT); sugCtl?.abort(); $('places').innerHTML = ''; } renderSettings(); return; }
   if(e.target.id === 'setNamed'){ settings.named = !settings.named; saveSettings(); renderSettings(); render(); return; }
   if(e.target.id === 'clearFavs' && Object.keys(state.favs).length){
     const was = state.favs; state.favs = {}; store.set('af-favs', {}); renderSettings(); render();

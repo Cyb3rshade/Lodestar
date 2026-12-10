@@ -2,7 +2,7 @@
 // Lodestar by Ottaris · Einstellungen und Theme
 // Klassisches Skript ohne Build-Werkzeug: Reihenfolge und gemeinsamer Gültigkeitsbereich siehe docs/aufbau.md.
 // ===================== Einstellungen & Theme =====================
-const settings = Object.assign({theme: 'auto', stay: false, radius: 8, named: true}, store.get('af-settings', {}));
+const settings = Object.assign({theme: 'auto', stay: false, radius: 8, named: true, suggest: true}, store.get('af-settings', {}));
 const darkMq = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme(){
   const t = settings.theme === 'auto' ? (darkMq.matches ? 'dark' : 'light') : settings.theme;
