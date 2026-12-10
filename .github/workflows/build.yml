@@ -35,7 +35,7 @@ jobs:
         run: bash scripts/check.sh
 
       # Die schnellen Browser-Tests laufen vor dem langen Datenbau: ein kaputter Stand fällt in Minuten auf, nicht nach Stunden.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
