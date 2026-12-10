@@ -78,8 +78,8 @@ jobs:
       - uses: actions/checkout@v6
       - name: Werkzeuge installieren
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq osmium-tool
+          for i in 1 2 3; do sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool && break; echo "Paketquelle hakt (Versuch $i), neuer Versuch in 20 s"; sleep 20; done
+          command -v osmium
 
       # Jedes Land auf eigenem Runner mit eigener Platte: Platz schaffen ist nicht nötig.
       - name: ${{ matrix.land }} laden und filtern
@@ -110,8 +110,8 @@ jobs:
           python-version: '3.12'
       - name: Werkzeuge installieren
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq osmium-tool
+          for i in 1 2 3; do sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool && break; echo "Paketquelle hakt (Versuch $i), neuer Versuch in 20 s"; sleep 20; done
+          command -v osmium
           pip install osmium
 
       - name: Auszug aus dem Cache holen

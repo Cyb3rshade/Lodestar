@@ -31,7 +31,7 @@ jobs:
           npm test
       - name: Datenbau-Test (synthetische OSM-Dateien)
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq osmium-tool
+          for i in 1 2 3; do sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool && break; echo "Paketquelle hakt (Versuch $i), neuer Versuch in 20 s"; sleep 20; done
+          command -v osmium
           pip install osmium
           npm run test:build
