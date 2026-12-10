@@ -48,6 +48,16 @@ python3 scripts/build_pois.py web/categories.json filtered.osm.pbf web/data
 npm run serve
 ```
 
+## Lizenz
+
+Der Code von Lodestar steht unter der **GNU Affero General Public License v3.0** ([`LICENSE`](LICENSE), SPDX: `AGPL-3.0-only`). Du darfst ihn ansehen, nutzen, ändern und weitergeben. Wer eine geänderte Fassung als Dienst im Netz anbietet, muss den Quellcode dieser Fassung ebenfalls unter der AGPL bereitstellen.
+
+Nicht Teil der Lizenz sind:
+
+- **Name und Zeichen:** „Lodestar“, „Ottaris“ und das Otter-Zeichen (`web/img/`, Icons) bleiben dem Projekt Ottaris vorbehalten (Namen und Zeichen sind keine freie Software). Wer den Code weiterentwickelt oder selbst anbietet, nimmt dafür einen eigenen Namen und ein eigenes Logo.
+- **Fremde Teile mit eigener Lizenz:** Leaflet (BSD-2, `web/vendor/leaflet/`), Plus Jakarta Sans (SIL OFL 1.1, `web/fonts/`). Ihre Lizenzdateien liegen daneben.
+- **Daten:** Die Ziele stammen aus OpenStreetMap (ODbL, © OpenStreetMap-Mitwirkende), Texte und Fotos von Wikipedia und Wikimedia Commons haben je eigene Lizenzen (siehe Tabelle oben).
+
 ## Dokumentation
 
 | Datei | Inhalt |

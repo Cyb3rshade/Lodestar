@@ -46,6 +46,7 @@ function renderSettings(){
       <div class="set-row"><div class="t"><b>Version</b><small>${isDev ? 'Entwicklungsstand' : esc(BUILD)}${state.update ? ', neuere Version verfügbar' : ''}</small></div>
         <button type="button" class="${state.update ? 'primary-mini' : 'text-btn'}" id="${state.update ? 'doUpdate' : 'checkUpdate'}">${state.update ? 'Aktualisieren' : 'Nach Updates suchen'}</button></div>
       <div class="set-row"><div class="t"><b>Kartendaten</b><small>OpenStreetMap, ${esc(meta)}</small></div></div>
+      <div class="set-row"><div class="t"><a href="https://github.com/Cyb3rshade/Lodestar" target="_blank" rel="noopener noreferrer" id="sourceLink"><b>Quellcode und Lizenz</b></a><small>Lodestar ist freie Software (AGPL-3.0). Den ganzen Code kannst du ansehen und weitergeben</small></div></div>
     </div>
     <details class="set-group sources" id="sources"${sourcesOpen ? ' open' : ''}>
       <summary class="set-row set-link"><div class="t"><b>Datenschutz und Quellen</b><small>Was wohin geht, woher Karte, Fotos und Wetter kommen</small></div>${icon('down', 18, 2)}</summary>

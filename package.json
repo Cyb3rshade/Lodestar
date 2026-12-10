@@ -2,6 +2,7 @@
   "name": "lodestar",
   "version": "0.0.0",
   "private": true,
+  "license": "AGPL-3.0-only",
   "description": "Lodestar by Ottaris. Die App selbst braucht keine Build-Werkzeuge, diese Datei gibt es nur für die Tests.",
   "scripts": {
     "check": "bash scripts/check.sh",

@@ -120,6 +120,7 @@ const json = (route, o) => route.fulfill({ status: 200, contentType: "applicatio
     await page.click("#setSuggest");
     t.ok(await page.evaluate(() => JSON.parse(localStorage.getItem("af-settings")).suggest === false) && await page.$eval("#setSuggest", e => e.getAttribute("aria-checked") === "false"), "Einstellungen: Schalter schaltet die Ortsvorschläge aus und merkt es sich");
     await page.click("#setSuggest");
+    t.ok(await page.$eval("#sourceLink", e => e.href === "https://github.com/Cyb3rshade/Lodestar" && /noopener/.test(e.rel)), "Einstellungen: Link „Quellcode und Lizenz“ zeigt aufs Repo");
     if (outDir) { await page.waitForTimeout(250); await page.screenshot({ path: path.join(outDir, `lodestar-${w}-${theme}-einstellungen-oben.png`) }); }
     await page.click("#sources summary"); await page.waitForTimeout(150);
     const body = await page.$eval("#settingsBody", e => e.innerText);
