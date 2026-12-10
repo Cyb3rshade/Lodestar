@@ -56,7 +56,7 @@ jobs:
 
       - name: Liegt der Auszug dieser Woche schon im Cache?
         id: cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: filtered.osm.pbf
           key: ${{ steps.week.outputs.key }}
@@ -117,7 +117,7 @@ jobs:
       - name: Auszug aus dem Cache holen
         id: restore
         if: needs.plan.outputs.hit == 'true'
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: filtered.osm.pbf
           key: ${{ needs.plan.outputs.key }}
@@ -148,7 +148,7 @@ jobs:
       # Auch nach einem Treffer über das Präfix (älterer Schlüssel): dann unter dem genauen Schlüssel ablegen.
       - name: Auszug im Cache speichern
         if: steps.restore.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: filtered.osm.pbf
           key: ${{ needs.plan.outputs.key }}
