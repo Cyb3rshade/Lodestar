@@ -2,7 +2,7 @@
 
 Ausflugsziele entlang einer Route (früher „Sidequest by Cybershade“, umbenannt und auf Ottaris umgestellt am 2.12.2026). Statische Web-App, öffentlich, für Melvins Freunde. Gemeinsame Regeln: `../../CLAUDE.md`, `../../ARCHITEKTUR.md`, `../../OTTARIS.md` (Cybershade Workspace, diese App liegt dort unter `apps/lodestar/`). Marke, Farben, Schrift: `../../OTTARIS.md`, Referenz für Look und Texte ist `apps/ottaris-web`.
 
-**Details nur bei Bedarf lesen:** `docs/aufbau.md` (App, Module, Sicherheit, UI-Regeln) · `docs/daten.md` (Datenbau, Kategorien, Bilder) · `docs/betrieb.md` (Deploy, Adresse, Umzug von Sidequest, Tests).
+**Details nur bei Bedarf lesen:** `docs/aufbau.md` (App, Module, Sicherheit, UI-Regeln) · `docs/daten.md` (Datenbau, Kategorien, Bilder) · `docs/betrieb.md` (Deploy, Adresse, Umzug von Sidequest, Tests) · `docs/recht-und-marke.md` (Markenprüfung, Impressum, Datenschutz, Dienste-Bedingungen, Store).
 
 ## Was immer gilt
 
@@ -30,6 +30,6 @@ Ausflugsziele entlang einer Route (früher „Sidequest by Cybershade“, umbena
 - **10.12.2026:** Datenschutz in der App (Melvin): Schalter „Ortsvorschläge beim Tippen“ (Standard an), Übersicht „Was geht wohin, und wann“, Link auf die ganze Erklärung (`docs/aufbau.md`). IP-Verschleierung geht im Web nicht in der App selbst, nur über einen Zwischenserver (Cloudflare Worker oder Pi), der dann alles sieht und die Gratisdienste bremst. Nur auf Melvins Wunsch bauen.
 - **9.12.2026:** Kachel auf `ottaris.com` ist drin (Repo `ottaris-web`, mit Datenschutz-Abschnitt „Lodestar“).
 - **10.12.2026 Lizenz:** Melvin hat **AGPL-3.0** gewählt (`LICENSE`, `package.json`, README-Abschnitt „Lizenz“: Name, Logo und Fremdteile sind ausgenommen). Einstellungen → „Quellcode und Lizenz“ verlinkt das Repo (AGPL §13). Neue Fremdteile nur mit AGPL-verträglicher Lizenz einbinden.
-- Offen (Melvin): Markenprüfung für „Lodestar“ (Klassen 9 und 42, vor einem Store-Auftritt).
+- **10.12.2026 Recherche** zu Marke und Pflichten: `docs/recht-und-marke.md`. Offen (Melvin): Registersuche für „Lodestar“ und „Ottaris“ (Checkliste dort; Register aus der Arbeitsumgebung nicht erreichbar). Offen (Claude, nach Absprache): OSM-Kachelrichtlinie prüfen (Referer trotz `no-referrer`, Unterdomains `{s}`), Plan B für OSRM-Demoserver bei mehr Nutzern.
 - **4.12.2026:** Subdomain `lodestar.ottaris.com` läuft (Melvin). **Rundgang** (Spotlight-Tour, `web/js/rundgang.js`, `docs/aufbau.md`) gebaut; **Weiterleitung der alten Sidequest-Adresse ist eingespielt** (Repo `sidequest`, Commit `42ac28d`, lokal Ende-zu-Ende geprüft, Live-Prüfung bei Melvin).
 - Ideen: „Geöffnet bei Ankunft“, echte Umweg-Minuten, Rundtour, Ladestationen, Lieblingsfilter.
